@@ -32,8 +32,9 @@
   const dynastyEntries = Object.values(window.DYNASTIES);
   const collectionIds = new Set(['vikings']);
   const dynastyCollections = dynastyEntries.filter((dynasty) => collectionIds.has(dynasty.id));
-  const actualDynasties = dynastyEntries.filter((dynasty) => !collectionIds.has(dynasty.id));
-  const yearValues = actualDynasties.flatMap((dynasty) => dynasty.members.flatMap((person) => [person.born, person.died]
+  const nestedDynastyIds = new Set(dynastyCollections.flatMap((dynasty) => dynasty.nestedDynastyIds || []));
+  const actualDynasties = dynastyEntries.filter((dynasty) => !collectionIds.has(dynasty.id) && !nestedDynastyIds.has(dynasty.id));
+  const yearValues = dynastyEntries.flatMap((dynasty) => dynasty.members.flatMap((person) => [person.born, person.died]
     .map((value) => {
       const text = String(value ?? '');
       const match = text.match(/(?:^|[^0-9])(\d{3,4})(?![0-9])/);
@@ -51,13 +52,21 @@
     const minYear = Math.min(...yearValues);
     const maxYear = Math.max(...yearValues);
     document.getElementById('dynastyStat').textContent = actualDynasties.length;
-    document.getElementById('figureStat').textContent = actualDynasties.reduce((sum, dynasty) => sum + dynasty.members.length, 0);
+    document.getElementById('figureStat').textContent = dynastyEntries.reduce((sum, dynasty) => sum + dynasty.members.length, 0);
     document.getElementById('periodStat').textContent = `${formatCentury(minYear)}–${formatCentury(maxYear)}`;
     document.getElementById('heroDynastyCountText').textContent = `${actualDynasties.length} династий и отдельная подборка викингов`;
+    const calloutText = document.getElementById('collectionCalloutText');
+    const vikings = window.DYNASTIES.vikings;
+    if (calloutText && vikings) {
+      const nested = collectionNestedDynasties(vikings);
+      const total = vikings.members.length + nested.reduce((sum, dynasty) => sum + dynasty.members.length, 0);
+      calloutText.textContent = `Отдельных людей: ${vikings.members.length} · вложенных династий: ${nested.length} · персоналий: ${total}. Всё это доступно в общем поиске династий и правителей.`;
+    }
   }
 
   let activeDynastyCard = null;
   let currentDynastyId = 'romanovs';
+  let currentParentCollectionId = null;
   let lastFocusedElement = null;
   let drawFrame = 0;
 
@@ -99,7 +108,8 @@
     button.type = 'button';
     button.className = `person ${person.nickname ? 'person--nicknamed' : 'person--unnamed'}`;
     button.dataset.personId = person.id;
-    button.setAttribute('aria-label', `Открыть карточку: ${person.name}, ${person.born}–${person.died}, ${nicknameText}`);
+    const lifeText = person.lifeLabel || `${person.born}–${person.died}`;
+    button.setAttribute('aria-label', `Открыть карточку: ${person.name}, ${lifeText}, ${nicknameText}`);
     button.setAttribute('aria-haspopup', 'dialog');
     button.setAttribute('aria-controls', 'personModal');
 
@@ -117,7 +127,7 @@
     name.textContent = person.name;
     const life = document.createElement('span');
     life.className = 'person__life';
-    life.textContent = `${person.born}–${person.died}`;
+    life.textContent = lifeText;
     const nickname = document.createElement('span');
     nickname.className = `person__nickname${person.nickname ? '' : ' person__nickname--none'}`;
     nickname.textContent = nicknameText;
@@ -129,12 +139,79 @@
     return button;
   }
 
+  function collectionNestedDynasties(collection) {
+    return (collection.nestedDynastyIds || []).map((id) => window.DYNASTIES[id]).filter(Boolean);
+  }
+
+  function collectionDynastyCard(dynasty) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'collection-dynasty-card';
+    button.dataset.dynasty = dynasty.id;
+    button.setAttribute('aria-label', `Открыть династию: ${dynasty.name}`);
+
+    const kicker = document.createElement('span');
+    kicker.className = 'collection-dynasty-card__kicker';
+    kicker.textContent = dynasty.period;
+    const title = document.createElement('span');
+    title.className = 'collection-dynasty-card__title';
+    title.textContent = dynasty.name;
+    const meta = document.createElement('span');
+    meta.className = 'collection-dynasty-card__meta';
+    meta.textContent = `${dynasty.country} · ${dynasty.members.length} персоналий`;
+    const summary = document.createElement('span');
+    summary.className = 'collection-dynasty-card__summary';
+    summary.textContent = dynasty.summary || dynasty.intro;
+    const more = document.createElement('span');
+    more.className = 'collection-dynasty-card__more';
+    more.textContent = 'Открыть династию →';
+
+    button.append(kicker, title, meta, summary, more);
+    return button;
+  }
+
+  function renderCollection(collection) {
+    treeGenerations.replaceChildren();
+    treeGenerations.classList.add('collection-gallery');
+    const nested = collectionNestedDynasties(collection);
+
+    const peopleSection = document.createElement('section');
+    peopleSection.className = 'collection-section';
+    const peopleHeading = document.createElement('h2');
+    peopleHeading.className = 'collection-section__title';
+    peopleHeading.textContent = 'Отдельные люди с прозвищами';
+    const peopleCount = document.createElement('p');
+    peopleCount.className = 'collection-section__meta';
+    peopleCount.textContent = `${collection.members.length} персоналий вне вложенных династий`;
+    const peopleGallery = document.createElement('div');
+    peopleGallery.className = 'collection-gallery__people';
+    collection.members.forEach((person) => peopleGallery.appendChild(personButton(person)));
+    peopleSection.append(peopleHeading, peopleCount, peopleGallery);
+    treeGenerations.appendChild(peopleSection);
+
+    if (!nested.length) return;
+    const dynastySection = document.createElement('section');
+    dynastySection.className = 'collection-section';
+    const dynastyHeading = document.createElement('h2');
+    dynastyHeading.className = 'collection-section__title';
+    dynastyHeading.textContent = 'Династии викингов';
+    const dynastyCount = document.createElement('p');
+    dynastyCount.className = 'collection-section__meta';
+    const total = nested.reduce((sum, dynasty) => sum + dynasty.members.length, 0);
+    dynastyCount.textContent = `${nested.length} династии · ${total} персоналий`;
+    const dynastyGrid = document.createElement('div');
+    dynastyGrid.className = 'collection-dynasties';
+    nested.forEach((dynasty) => dynastyGrid.appendChild(collectionDynastyCard(dynasty)));
+    dynastySection.append(dynastyHeading, dynastyCount, dynastyGrid);
+    treeGenerations.appendChild(dynastySection);
+  }
+
   function renderTree(dynasty) {
     treeGenerations.replaceChildren();
     const isCollection = collectionIds.has(dynasty.id);
     treeGenerations.classList.toggle('collection-gallery', isCollection);
     if (isCollection) {
-      dynasty.members.forEach((person) => treeGenerations.appendChild(personButton(person)));
+      renderCollection(dynasty);
       return;
     }
     const generations = new Map();
@@ -215,22 +292,35 @@
     if (!dynasty) return;
     currentDynastyId = dynastyId;
     activeDynastyCard = sourceCard || document.querySelector(`[data-dynasty="${dynastyId}"]`);
+    const parentCollection = dynastyCollections.find((collection) => (collection.nestedDynastyIds || []).includes(dynastyId));
+    currentParentCollectionId = parentCollection?.id || null;
+    const isCollection = collectionIds.has(dynasty.id);
+    const isNested = Boolean(currentParentCollectionId);
     renderTree(dynasty);
     document.getElementById('treeTitle').textContent = dynasty.heading || `Дом ${dynasty.name}`;
-    const isCollection = dynasty.id === 'vikings';
     treeScroll.classList.toggle('tree-scroll--collection', isCollection);
     treeCanvas.classList.toggle('tree-canvas--collection', isCollection);
     document.querySelector('.tree-legend').hidden = isCollection;
-    document.querySelector('.tree-heading .kicker').textContent = isCollection ? 'Галерея прозвищ' : 'Родословное древо';
-    backButton.setAttribute('aria-label', isCollection ? 'Назад к каталогу' : 'Назад к династиям');
-    backButton.lastChild.textContent = isCollection ? 'Назад к каталогу' : 'Назад к династиям';
+    document.querySelector('.tree-heading .kicker').textContent = isCollection
+      ? 'Галерея прозвищ'
+      : isNested ? 'Династия в подборке' : 'Родословное древо';
+    const backText = isCollection ? 'Назад к каталогу' : isNested ? 'Назад к подборке' : 'Назад к династиям';
+    backButton.setAttribute('aria-label', backText);
+    backButton.lastChild.textContent = backText;
     document.querySelector('.tree-intro__hint').hidden = isCollection;
     document.getElementById('treeScroll').setAttribute('aria-label', isCollection
       ? 'Подборка: Викинги. Группы персон не обозначают родственные связи.'
       : `Древо: ${dynasty.name}. На небольшом экране прокручивайте древо по горизонтали.`);
     const meta = document.getElementById('treeMeta');
     meta.replaceChildren();
-    [dynasty.period, dynasty.country, `${dynasty.members.length} фигур`].forEach((text) => {
+    const nested = isCollection ? collectionNestedDynasties(dynasty) : [];
+    const metaParts = [dynasty.period, dynasty.country];
+    if (isCollection) {
+      metaParts.push(`Отдельных людей: ${dynasty.members.length}`, `Вложенных династий: ${nested.length}`);
+    } else {
+      metaParts.push(`${dynasty.members.length} персоналий`);
+    }
+    metaParts.forEach((text) => {
       const item = document.createElement('span');
       item.textContent = text;
       meta.appendChild(item);
@@ -248,6 +338,7 @@
   function showDynasties(returnFocus = true) {
     treeScreen.hidden = true;
     dynastyScreen.hidden = false;
+    currentParentCollectionId = null;
     document.title = 'Мировые династии правления';
     window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
     if (returnFocus && activeDynastyCard) activeDynastyCard.focus({ preventScroll: true });
@@ -268,7 +359,9 @@
     }
     document.getElementById('modalReign').textContent = person.reign;
     document.getElementById('modalName').textContent = person.name;
-    document.getElementById('modalLife').textContent = `Годы жизни: ${person.born}–${person.died}`;
+    document.getElementById('modalLife').textContent = person.lifeLabel
+      ? person.lifeLabel
+      : `Годы жизни: ${person.born}–${person.died}`;
     document.getElementById('modalTitle').textContent = person.title;
     document.getElementById('modalBio').textContent = person.bio;
     document.getElementById('modalNickname').textContent = person.nickname || 'Не подтверждено';
@@ -340,6 +433,16 @@
     const sourceCards = [...catalog.querySelectorAll(':scope > [data-dynasty]')];
     const catalogLabel = catalog.querySelector(':scope > .dynasty-grid__label');
      const futureCard = catalog.querySelector(':scope > .dynasty-card--future');
+    const nestedResults = document.getElementById('nestedDynastyResults');
+    const nestedRecords = dynastyEntries
+      .filter((dynasty) => nestedDynastyIds.has(dynasty.id))
+      .map((dynasty) => {
+        const countryNames = (dynasty.country || '').split('·').map((item) => item.trim()).filter(Boolean);
+        return {
+          dynasty,
+          searchFields: [normalizeCatalogText(dynasty.name), ...(dynasty.aliases || []).map(normalizeCatalogText), ...countryNames.map(normalizeCatalogText)]
+        };
+      });
     const countries = new Map();
     const countryOrder = new Intl.Collator('ru', { sensitivity: 'base' });
 
@@ -457,9 +560,34 @@
           content.hidden = true;
         }
       });
+
+      const nestedMatches = query
+        ? nestedRecords.filter(({ searchFields }) => searchFields.some((field) => fieldMatches(field, query)))
+        : [];
+      if (nestedResults) {
+        nestedResults.replaceChildren();
+        nestedResults.hidden = nestedMatches.length === 0;
+        if (nestedMatches.length) {
+          const heading = document.createElement('h3');
+          heading.className = 'collection-search-results__title';
+          heading.textContent = 'В подборке «Викинги»';
+          const grid = document.createElement('div');
+          grid.className = 'collection-search-results__grid';
+          nestedMatches.forEach(({ dynasty }) => {
+            const card = collectionDynastyCard(dynasty);
+            card.classList.add('collection-search-results__card');
+            grid.appendChild(card);
+          });
+          nestedResults.append(heading, grid);
+        }
+      }
+
       clearSearch.hidden = !search.value;
+      const statusParts = [];
+      if (uniqueMatches.size) statusParts.push(`Найдено династий: ${uniqueMatches.size}`);
+      if (nestedMatches.length) statusParts.push(`в подборке «Викинги»: ${nestedMatches.length}`);
       if (searchStatus) searchStatus.textContent = query
-        ? (uniqueMatches.size ? `Найдено династий: ${uniqueMatches.size}` : 'Ничего не найдено. Попробуйте другое название или страну.')
+        ? (statusParts.length ? statusParts.join(' · ') : 'Ничего не найдено. Попробуйте другое название или страну.')
         : `Династий в каталоге: ${sourceCards.length}`;
       // Указатель виден только при активном поиске с результатами.
       const showAlphabet = queryActive && uniqueMatches.size > 0;
@@ -555,7 +683,7 @@
         // Собираем все совпадения с рейтингом
         const matches = [];
         const seenPersons = new Set();
-        for (const dynasty of actualDynasties) {
+        for (const dynasty of dynastyEntries) {
           for (const person of dynasty.members) {
             // Дубликат — это одно и то же лицо в нескольких династиях
             // (или двойная вставка человека в древо). В пределах одной династии
@@ -677,7 +805,19 @@
     const card = event.target.closest('[data-dynasty]');
     if (card && card.dataset.dynasty) showTree(card.dataset.dynasty, card);
   });
-  backButton.addEventListener('click', () => showDynasties());
+  backButton.addEventListener('click', () => {
+    if (!currentParentCollectionId) {
+      showDynasties();
+      return;
+    }
+    const nestedId = currentDynastyId;
+    showTree(currentParentCollectionId);
+    requestAnimationFrame(() => {
+      const card = treeGenerations.querySelector(`[data-dynasty="${nestedId}"]`);
+      card?.focus({ preventScroll: true });
+      card?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  });
   homeButton.addEventListener('click', () => showDynasties(false));
   themeToggle.addEventListener('click', toggleTheme);
   treeGenerations.addEventListener('click', (event) => {

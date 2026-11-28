@@ -504,14 +504,29 @@ button.dynasty-card:active { transform: translateY(-1px); }
 .person__nickname--none { color: var(--text-muted); font-size: 12px; font-weight: 400; }
 .tree-scroll--collection { overflow: visible; border: 0; background: transparent; }
 .tree-canvas--collection { width: 100%; padding: 0; }
-#treeGenerations.collection-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px; }
+.collection-gallery { display: grid; gap: 32px; }
+.collection-section { display: grid; gap: 10px; min-width: 0; }
+.collection-section__title { font-size: clamp(24px, 3vw, 34px); line-height: 1.1; }
+.collection-section__meta { color: var(--text-muted); font-size: 14px; }
+.collection-gallery__people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px; }
 .collection-gallery .person { display: flex; flex-direction: column; width: 100%; min-height: 0; padding: 12px 12px 16px; }
 .collection-gallery .person__portrait { aspect-ratio: 4 / 3; }
 .collection-gallery .person__name { font-size: 21px; }
 .collection-gallery .person__more { margin-top: auto; padding-top: 16px; }
 .collection-gallery .person__nickname { min-height: 0; margin-top: 14px; }
+.collection-dynasties, .collection-search-results__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.collection-dynasty-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: var(--surface-raised); color: var(--text); text-align: left; transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out; }
+.collection-dynasty-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 10px 24px oklch(0.20 0.03 25 / 0.12); }
+.collection-dynasty-card__kicker { color: var(--accent-strong); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.collection-dynasty-card__title { font-family: var(--display-font); font-size: 26px; line-height: 1.1; }
+.collection-dynasty-card__meta { color: var(--text-muted); font-size: 13px; }
+.collection-dynasty-card__summary { color: var(--text-muted); font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.collection-dynasty-card__more { margin-top: auto; padding-top: 10px; color: var(--accent-strong); font-size: 14px; font-weight: 700; }
+.collection-search-results { display: grid; gap: 14px; margin: 18px 0 8px; }
+.collection-search-results__title { color: var(--accent-strong); font-size: 20px; }
+.collection-search-results__card { background: var(--surface); }
 @media (max-width: 600px) {
-  #treeGenerations.collection-gallery { grid-template-columns: 1fr; }
+  .collection-gallery__people, .collection-dynasties, .collection-search-results__grid { grid-template-columns: 1fr; }
   .collection-gallery .person__portrait { aspect-ratio: 3 / 2; }
 }
 .modal-dialog { max-width: 640px; }

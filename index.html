@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f6f4">
   <meta name="description" content="Интерактивные древа мировых династий: исторические изображения, биографии и устоявшиеся прозвища со ссылками на источники.">
-  <meta name="build-id" content="dynasties-2026-11-25-v73">
+  <meta name="build-id" content="dynasties-2026-11-27-v76">
   <title>Мировые династии правления</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./src/styles.css?v=74">
+  <link rel="stylesheet" href="./src/styles.css?v=76">
   <script>
     try {
       if (localStorage.getItem('dynasties-theme') === 'dark') {
@@ -20,8 +20,8 @@
   <script src="./src/european-dynasties.js?v=56" defer></script>
   <script src="./src/piasts.js?v=56" defer></script>
   <script src="./src/hohenstaufens.js?v=56" defer></script>
-  <script src="./src/image-sources.js?v=73" defer></script>
-  <script src="./src/additional-dynasties.js?v=56" defer></script>
+  <script src="./src/image-sources.js?v=76" defer></script>
+  <script src="./src/additional-dynasties.js?v=76" defer></script>
   <script src="./src/tudors.js?v=56" defer></script>
   <script src="./src/stuarts.js?v=56" defer></script>
   <script src="./src/windsors.js?v=56" defer></script>
@@ -36,9 +36,10 @@
   <script src="./src/savoy.js?v=56" defer></script>
   <script src="./src/vasa.js?v=56" defer></script>
   <script src="./src/jagiellons.js?v=57" defer></script>
-  <script src="./src/rogvolodovichi.js?v=73" defer></script>
+  <script src="./src/rogvolodovichi.js?v=76" defer></script>
   <script src="./src/gediminids.js?v=73" defer></script>
-  <script src="./src/vikings.js?v=73" defer></script>
+  <script src="./src/vikings.js?v=76" defer></script>
+  <script src="./src/viking-dynasties.js?v=76" defer></script>
   <script src="./src/premyslids.js?v=56" defer></script>
   <script src="./src/arpads.js?v=56" defer></script>
   <script src="./src/bagrationi.js?v=56" defer></script>
@@ -99,7 +100,7 @@
   <script src="./src/jagiellon-nicknames.js?v=57" defer></script>
   <script src="./src/rogvolodovichi-nicknames.js?v=70" defer></script>
   <script src="./src/gediminid-nicknames.js?v=70" defer></script>
-  <script src="./src/viking-nicknames.js?v=73" defer></script>
+  <script src="./src/viking-nicknames.js?v=76" defer></script>
   <script src="./src/premyslid-nicknames.js?v=56" defer></script>
   <script src="./src/arpad-nicknames.js?v=56" defer></script>
   <script src="./src/bagrationi-nicknames.js?v=56" defer></script>
@@ -130,7 +131,7 @@
   <script src="./src/hauteville-nicknames.js?v=65" defer></script>
   <script src="./src/habsburg-nicknames.js?v=68" defer></script>
   <script src="./src/remaining-nicknames.js?v=63" defer></script>
-  <script src="./src/app.js?v=74" defer></script>
+  <script src="./src/app.js?v=76" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -157,7 +158,7 @@
         </div>
         <dl class="hero__stats" aria-label="Краткая статистика">
            <div><dt>Династии</dt><dd id="dynastyStat">—</dd></div>
-           <div><dt>Фигур династий</dt><dd id="figureStat">—</dd></div>
+           <div><dt>Персоналий</dt><dd id="figureStat">—</dd></div>
            <div><dt>Охват</dt><dd id="periodStat">—</dd></div>
         </dl>
       </div>
@@ -193,13 +194,14 @@
          </div>
          <p id="catalogSearchStatus" class="catalog-search__status" aria-live="polite"></p>
          <nav class="alphabet-index" id="alphabetIndex" aria-label="Алфавитный указатель династий" hidden></nav>
+         <div id="nestedDynastyResults" class="collection-search-results" hidden></div>
        </div>
 
         <div class="collection-callout" aria-labelledby="collectionsTitle">
           <div>
             <p class="collection-callout__label">Подборки</p>
             <h3 id="collectionsTitle">Викинги</h3>
-            <p>11 персон с подтверждёнными прозвищами. Коллекция вынесена из каталога династий и общего поиска правителей.</p>
+            <p id="collectionCalloutText">Отдельные люди с прозвищами и вложенные династии Инглинги, Хорфагеры и Кнютлинги. Всё это доступно в общем поиске династий и правителей.</p>
           </div>
           <button class="collection-callout__action" type="button" data-dynasty="vikings" aria-label="Открыть подборку людей эпохи викингов">Открыть подборку <span aria-hidden="true">→</span></button>
         </div>
@@ -286,15 +288,6 @@
           <span class="dynasty-card__title">Уэссекская</span>
           <span class="dynasty-card__meta">802–1066 · Уэссекс и Англия</span>
           <span class="dynasty-card__description">Семнадцать правителей — от Эгберта и Альфреда Великого до Эдуарда Исповедника.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
-
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="knytlinga" data-countries="Великобритания · Дания" aria-label="Открыть родословное древо Кнютлингов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Кн</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Кнютлинги</span>
-          <span class="dynasty-card__meta">1013–1042 · Англия и Дания</span>
-          <span class="dynasty-card__description">Четыре монарха североморской державы — Свен Вилобородый, Кнут Великий и два его сына.</span>
           <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
         </button>
 
@@ -424,11 +417,11 @@
           <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
         </button>
 
-         <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="rogvolodovichi" data-countries="Полоцк · Беларусь" aria-label="Открыть подборку правителей Рогволодовичей">
+         <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="rogvolodovichi" data-countries="Беларусь" aria-label="Открыть подборку правителей Рогволодовичей">
            <span class="dynasty-card__watermark" aria-hidden="true">Ро</span>
            <span class="dynasty-card__status">Древо доступно</span>
            <span class="dynasty-card__title">Рогволодовичи</span>
-           <span class="dynasty-card__meta">ок. 978–XIII век · Полоцк и Беларусь</span>
+           <span class="dynasty-card__meta">ок. 978–XIII век · Беларусь</span>
            <span class="dynasty-card__description">Полоцкая ветвь правителей от Рогволода и Изяслава до поздних князей; спорные реконструкции отмечены в карточках.</span>
            <span class="dynasty-card__action">Открыть подборку <span aria-hidden="true">→</span></span>
          </button>

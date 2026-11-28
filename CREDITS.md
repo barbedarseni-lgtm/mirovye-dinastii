@@ -2,7 +2,7 @@
 
 На сайте использованы изображения с Wikimedia Commons и знак отсутствия изображения для персон, для которых подходящий свободный портрет не найден. Ссылки ведут на конкретные страницы файлов или на правила повторного использования; для новых разделов биографические и справочные источники также перечислены ниже и в `src/*-nicknames.js`.
 
-Локальные WebP-файлы — адаптированные копии: изменены максимальный размер, кадрирование и формат изображения. Для семи производных файлов под лицензией CC BY-SA сохранены исходные авторство и лицензия; полный текст лицензии доступен по ссылке на странице Wikimedia Commons каждого изображения.
+Локальные файлы — адаптированные копии: изменены максимальный размер, кадрирование и/или формат изображения. Для производных файлов под лицензией CC BY-SA сохранены исходные авторство и лицензия; полный текст лицензии доступен по ссылке на странице Wikimedia Commons каждого изображения.
 
 Изображения являются сторонним содержимым: их происхождение и условия использования не следует путать с правами на код сайта.
 
@@ -26,7 +26,7 @@
 | Александр III Александрович | Исторический портрет или фотография | Сергей Львович Левицкий | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tsar_Alexander_III_c._1885.jpg) |
 | Николай II Александрович | Исторический портрет или фотография | Неизвестный фотограф | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nicholas_II,_Russian_Emperor_(cropped_2).jpg) |
 
-## Рогволодовичи, Гедиминовичи и Викинги
+## Рогволодовичи, Гедиминовичи и скандинавские династии
 
 Локальные изображения ниже являются свободными копиями файлов Wikimedia Commons. Для каждого позднего образа прямо указано, что это не прижизненный портрет; для персон без надёжной атрибуции используется `assets/no-portrait.svg`.
 
@@ -34,7 +34,16 @@
 
 | Персона | Тип изображения | Автор / создатель | Лицензия | Источник |
 | --- | --- | --- | --- | --- |
+| Рогволод | Миниатюра Радзивилловской летописи конца XV века; не прижизненный портрет | Неизвестный автор | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rahva%C5%82od,_Rahnieda_(Po%C5%82acak)._%D0%A0%D0%B0%D0%B3%D0%B2%D0%B0%D0%BB%D0%BE%D0%B4,_%D0%A0%D0%B0%D0%B3%D0%BD%D0%B5%D0%B4%D0%B0_(%D0%9F%D0%BE%D0%BB%D0%B0%D1%86%D0%B0%D0%BA).jpg) |
+| Изяслав Владимирович | Фотография памятника в Заславле; скульптура, не прижизненный портрет | Waishund | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%98%D0%B7%D1%8F%D1%81%D0%BB%D0%B0%D0%B2.jpg) |
+| Брячислав Изяславич | Миниатюра Радзивилловской летописи: битва на реке Судоме; не прижизненный портрет | Неизвестный автор | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bra%C4%8Dys%C5%82a%C5%AD._%D0%91%D1%80%D0%B0%D1%87%D1%8B%D1%81%D0%BB%D0%B0%D1%9E_(XV).jpg) |
 | Всеслав Брячиславич | Поздняя историческая иллюстрация переправы через Днепр; не прижизненный портрет | Неизвестный автор | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%92%D1%81%D0%B5%D1%81%D0%BB%D0%B0%D0%B2%D0%B0_%D0%91%D1%80%D1%8F%D1%87%D0%B8%D1%81%D0%BB%D0%B0%D0%B2%D0%B8%D1%87%D0%B0_%D0%BF%D0%B5%D1%80%D0%B5%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D1%8F%D1%8E%D1%82_%D1%87%D0%B5%D1%80%D0%B5%D0%B7_%D0%94%D0%BD%D0%B5%D0%BF%D1%80.jpg) |
+| Давыд Всеславич | Миниатюра Лицевого летописного свода XVI века; не прижизненный портрет | Неизвестные русские миниатюристы | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%94%D0%B0%D0%B2%D1%8B%D0%B4_%D0%92%D1%81%D0%B5%D1%81%D0%BB%D0%B0%D0%B2%D0%B8%D1%87_%D0%9F%D0%BE%D0%BB%D0%BE%D1%86%D0%BA%D0%B8%D0%B9.png) |
+| Рогволод-Борис Всеславич | Изображение князя на печати; не прижизненный портрет | Неизвестный автор | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%87%D0%B0%D1%82%D1%8C_%D0%A0%D0%BE%D0%B3%D0%B2%D0%BE%D0%BB%D0%BE%D0%B4%D0%B0_%D0%91%D0%BE%D1%80%D0%B8%D1%81%D0%BE%D0%B2%D0%B8%D1%87%D0%B0_-_%D0%B8%D0%B7%D0%BE%D0%B1%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5_%D0%BC%D0%BE%D0%BB%D0%BE%D0%B4%D0%BE%D0%B3%D0%BE_%D0%BA%D0%BD%D1%8F%D0%B7%D1%8F.jpg) |
+| Василько Святославич | Миниатюра Лицевого летописного свода XVI века; не прижизненный портрет | Неизвестные русские миниатюристы | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D1%8C%D0%BA%D0%BE_%D0%A1%D0%B2%D1%8F%D1%82%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D0%BE%D0%B2%D0%B8%D1%87_%D0%9F%D0%BE%D0%BB%D0%BE%D1%86%D0%BA%D0%B8%D0%B9.png) |
+| Володарь Глебович | Миниатюра Лицевого летописного свода: поход Глебовичей на Друцк; сюжетное изображение, не портрет | Неизвестные русские миниатюристы | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%A0%D0%BE%D1%81%D1%82%D0%B8%D1%81%D0%BB%D0%B0%D0%B2,_%D0%92%D1%81%D0%B5%D0%B2%D0%BE%D0%BB%D0%BE%D0%B4,_%D0%92%D0%BE%D0%BB%D0%BE%D0%B4%D0%B0%D1%80%D1%8C,_%D0%98%D0%B7%D1%8F%D1%81%D0%BB%D0%B0%D0%B2_%D0%93%D0%BB%D0%B5%D0%B1%D0%BE%D0%B2%D0%B8%D1%87%D0%B8_%D0%B8_%D1%81%D1%8B%D0%BD_%D0%A0%D0%BE%D1%81%D1%82%D0%B8%D1%81%D0%BB%D0%B0%D0%B2%D0%B0_%D0%93%D0%BB%D0%B5%D0%B1_%D0%B5%D0%B4%D1%83%D1%82_%D0%BE%D1%81%D0%B0%D0%B6%D0%B4%D0%B0%D1%8E%D1%82_%D0%94%D1%80%D1%83%D1%86%D0%BA,_%D0%A0%D0%BE%D1%81%D1%82%D0%B8%D1%81%D0%BB%D0%B0%D0%B2_%D0%B8_%D0%93%D0%BB%D0%B5%D0%B1_%D0%B7%D0%B0%D0%BA%D0%BB%D1%8E%D1%87%D0%B0%D1%8E%D1%82_%D0%BC%D0%B8%D1%80.png) |
+
+Для Брячислава Васильковича надёжного свободного индивидуального изображения не найдено; используется `assets/no-portrait.svg`.
 
 ### Гедиминовичи
 
@@ -47,28 +56,58 @@
 | Кейстут | Печать Кейстута, 1379 год; не портрет | Неизвестный создатель печати | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Seal_of_K%C4%99stutis,_1379.jpg) |
 | Сигизмунд Кейстутович | Поздняя историческая иллюстрация, XIX век | Неизвестный автор | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%C5%BDygimont_Kiejstutavi%C4%8D._%D0%96%D1%8B%D0%B3%D1%96%D0%BC%D0%BE%D0%BD%D1%82_%D0%9A%D0%B5%D0%B9%D1%81%D1%82%D1%83%D1%82%D0%B0%D0%B2%D1%96%D1%87_(XIX).jpg) |
 | Витовт | Позднее историческое изображение, XVI век; не прижизненный портрет | Неизвестный автор | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lithuanian_Grand_Duke_Vytautas_the_Great.Vytautas_Didysis.jpg) |
-| Ягайло | Фотография надгробного изображения; скульптура, не прижизненная фотография | Maciej Szczepańczyk | CC BY 2.5 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tomb_effigy_of_Jogaila_(Wladyslaw_II_Jagiello).JPG) |
+| Ягайло | Деталь триптиха Матери Божией Скорбящей в Вавельском соборе; позднее изображение, не прижизненный портрет | Неизвестный автор | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jogaila_(W%C5%82adys%C5%82aw_II).jpg) |
 | Швитригайло | Позднее историческое изображение из атласа, XVI век; не прижизненный портрет | Неизвестный автор | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lithuanian_Grand_Duke_%C5%A0vitrigaila_(2).jpg) |
 
-### Викинги
+### Инглинги
+
+Ранние Инглинги — легендарная и мифологическая традиция. Для большинства из них нет надёжно атрибутированных индивидуальных изображений, поэтому используется `assets/no-portrait.svg`; ниже перечислены только те случаи, где найдено позднее сюжетное или иллюстративное изображение.
+
+| Персона | Тип изображения | Автор / создатель | Лицензия | Источник |
+| --- | --- | --- | --- | --- |
+| Ингьяльд Злой | Иллюстрация к «Кругу земному»; не прижизненный портрет | Erik Werenskiold | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ingjald_Illraade.JPG) |
+| Хальвдан Чёрный | Поздняя историческая иллюстрация смерти Хальвдана; не прижизненный портрет | Неизвестный автор | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Danmarks,_Norges_og_Sverigs_Historie_-_Death_of_Halvdan_Svartes.jpg) |
+
+### Хорфагеры
 
 | Персона | Тип изображения | Автор / создатель | Лицензия | Источник |
 | --- | --- | --- | --- | --- |
 | Харальд Прекрасноволосый | Средневековая миниатюра из Flateyjarbók; не прижизненный портрет | Неизвестный средневековый мастер | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flateyjarbok_Haraldr_Halfdan_2.jpg) |
-| Хакон Добрый | Историческая сюжетная живопись, XIX век; не прижизненный портрет | Петер Николай Арбо | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Peter_Nicolai_Arbo-H%C3%A5kon_den_gode_og_b%C3%B8ndene_ved_blotet_p%C3%A5_M%C3%A6re.jpg) |
 | Эрик Кровавая Секира | Монета Эрика, Йорк, 952–954 годы; не портрет | Неизвестный создатель монеты | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Coin_of_Eric_Bloodaxe_Norse_king_of_York_952_954.jpg) |
+| Хакон Добрый | Историческая сюжетная живопись, XIX век; не прижизненный портрет | Петер Николай Арбо | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Peter_Nicolai_Arbo-H%C3%A5kon_den_gode_og_b%C3%B8ndene_ved_blotet_p%C3%A5_M%C3%A6re.jpg) |
+| Харальд Серая Шкура | Иллюстрация к «Саге об Эйриксонах»: Гуннхильд подстрекает сыновей; сюжетное изображение, не портрет | Christian Krohg | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Eiriksonnenes_saga_-_Gunnhild_egger_sonnene_sine_-_C._Krohg.jpg) |
+| Олав Трюггвасон | Миниатюра из Flateyjarbók (ок. 1387–1394); не прижизненный портрет | Неизвестный средневековый мастер; цифровая обработка Gilwellian | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flateyjarbok_Olaf_Tryggvason_%28cropped%29.jpg) |
+| Олаф Святой | Средневековое изображение Олафа Харальдссона (XIV век); не прижизненный портрет | Неизвестный автор | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Olaf_Haraldsson_Trondheim.jpg) |
+| Магнус Добрый | Изображение монеты Магнуса Доброго; не портрет | Ole Andreas Øverland | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Magnus_den_gode_mynt_p.jpg) |
+| Харальд Суровый | Монета Харальда III Сурового в книге C. I. Schive «Norges Mynter i Middelalderen» (1865); не портрет | C. I. Schive; литография Bucher, Берген | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Harold-III-Coin.png) |
+
+Для Бьёрна Фарманна, Гудрёда Бьёрнссона и Харальда Гренске надёжных индивидуальных изображений не найдено; используется `assets/no-portrait.svg`.
+
+### Кнютлинги
+
+| Персона | Тип изображения | Автор / создатель | Лицензия | Источник |
+| --- | --- | --- | --- | --- |
 | Горм Старый | Историческая сюжетная живопись, 1849 год; не прижизненный портрет | Юлиус Экснер | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Julius_Exner,_Thyra_Danebod_fors%C3%B8ger_at_formilde_Gorm_den_Gamles_vrede_mod_nogle_fangne_kristne,_1849,_KMS582,_Statens_Museum_for_Kunst.jpg) |
-| Харальд Синезубый | Поздняя историческая иллюстрация крещения; не прижизненный портрет | См. источник | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_baptism_of_Harald_Bluetooth.jpg) |
-| Свейн Вилобородый | Средневековая миниатюра; сюжетное изображение, не портрет | Неизвестный средневековый мастер | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cambridgemsee359f4edmundkillingsweyn.jpg) |
-| Олаф Святой | Миниатюра из саги; не прижизненный портрет | Неизвестный средневековый мастер | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Olav_den_helliges_saga_GM15.jpg) |
+| Харальд Синезубый | Деталь купели около 1100 года из Тамдрупской церкви; сюжетное изображение крещения, не портрет | Свен Росборн | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_baptism_of_Harald_Bluetooth.jpg) |
+| Свейн I Вилобородый | Миниатюра XIII века со сценой гибели Свейна; сюжетное изображение, не портрет | Мэтью Парис | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cambridgemsee359f4edmundkillingsweyn.jpg) |
+| Кнут Великий | Поздняя историческая иллюстрация; не прижизненный портрет | Неизвестный автор | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Canute_and_%C3%86lfgifu_cropped_(Canute).jpg) |
+| Гарольд I | Средневековая миниатюра; не прижизненный портрет | Неизвестный средневековый мастер | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Harold_Harefoot_in_the_Cambridge_University_Library.jpg) |
+| Хардекнут | Средневековая миниатюра; не прижизненный портрет | Неизвестный средневековый мастер | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Harthacnut_-_MS_Royal_14_B_VI.jpg) |
+
+### Отдельные люди
+
+| Персона | Тип изображения | Автор / создатель | Лицензия | Источник |
+| --- | --- | --- | --- | --- |
 | Лейф Эрикссон | Фотография поздней памятной скульптуры в Бостоне; не портрет | Анна Уитни | Без ограничений | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Leif_Eriksson_statue_by_Anne_Whitney,_Boston.jpg) |
-| Кнуд Великий | Поздняя историческая иллюстрация; не прижизненный портрет | Неизвестный автор | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Knut_der_Gro%C3%9Fe_cropped.jpg) |
 | Рагнар Лодброк | Поздняя историческая сюжетная живопись, XIX век; атрибуция сюжета традиционная, не прижизненный портрет | Хуго Гамильтон | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ragnar_Lodbroks_d%C3%B6d_by_Hugo_Hamilton.jpg) |
+| Ивар Бескостный | Миниатюра Harley MS 2278 (XV век): Ивара вместе с отцом и братом показывают поклоняющимся идолам; не прижизненный портрет | Неизвестный мастер, возможно круг Джона Лидгейта | Общественное достояние | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Harley_MS_2278,_folio_39r_excerpt.jpg) |
 
 Биографические источники:
 
 - Полоцкое княжество, Рогволод, Изяслав, Брячислав и Всеслав: [Principality of Polotsk](https://en.wikipedia.org/wiki/Principality_of_Polotsk), [Rogvolod](https://en.wikipedia.org/wiki/Rogvolod), [Vseslav of Polotsk](https://en.wikipedia.org/wiki/Vseslav_of_Polotsk), [музей Софийского собора в Полоцке](https://sophia.polotsk.museum.by/node/8323), Simon Franklin и Jonathan Shepard, [The Emergence of Rus 750–1200](https://books.google.com/books?id=mMoFBAAAQBAJ).
 - Гедиминовичи: [Visuotinė lietuvių enciklopedija: Gediminaičiai](https://www.vle.lt/straipsnis/gediminaiciai/), [Gediminids](https://en.wikipedia.org/wiki/Gediminids), [Grand Duchy of Lithuania](https://en.wikipedia.org/wiki/Grand_Duchy_of_Lithuania), [Inauguracija](https://www.vle.lt/straipsnis/inauguracija/).
+- Инглинги и Хорфагеры: [Ynglingatal](https://en.wikipedia.org/wiki/Ynglingatal), [Heimskringla](https://en.wikipedia.org/wiki/Heimskringla), [Fairhair dynasty](https://en.wikipedia.org/wiki/Fairhair_dynasty), [Ynglinga saga](https://en.wikipedia.org/wiki/Ynglinga_saga).
+- Кнютлинги: [Knýtlinga saga](https://en.wikipedia.org/wiki/Kn%C3%BDtlinga_saga), [House of Knýtlinga](https://en.wikipedia.org/wiki/House_of_Kn%C3%BDtlinga).
 - Эпоха викингов: [National Museum of Denmark](https://en.natmus.dk/historical-knowledge/denmark/prehistoric-period-until-1050-ad/the-viking-age/), [Viking Ship Museum](https://www.vikingeskibsmuseet.dk/en/knowledge-of-the-viking-age), [Parks Canada: L’Anse aux Meadows](https://parks.canada.ca/lhn-nhs/nl/meadows), [UNESCO: L’Anse aux Meadows](https://whc.unesco.org/en/list/4/), а также навигационные библиографии персон в `src/viking-nicknames.js`.
 
 
