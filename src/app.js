@@ -170,10 +170,27 @@
     return button;
   }
 
+  function collectionRegionGroups(collection) {
+    const regionOrder = collection.regionOrder || [];
+    const groups = new Map();
+    collection.members.forEach((person) => {
+      const region = person.region || 'Прочие';
+      if (!groups.has(region)) groups.set(region, []);
+      groups.get(region).push(person);
+    });
+    const collator = new Intl.Collator('ru', { sensitivity: 'base' });
+    const ordered = [
+      ...regionOrder.filter((region) => groups.has(region)),
+      ...[...groups.keys()].filter((region) => !regionOrder.includes(region)).sort(collator.compare)
+    ];
+    return ordered.map((region) => ({ region, people: groups.get(region) }));
+  }
+
   function renderCollection(collection) {
     treeGenerations.replaceChildren();
     treeGenerations.classList.add('collection-gallery');
     const nested = collectionNestedDynasties(collection);
+    const regions = collectionRegionGroups(collection);
 
     const peopleSection = document.createElement('section');
     peopleSection.className = 'collection-section';
@@ -182,10 +199,31 @@
     peopleHeading.textContent = 'Отдельные люди с прозвищами';
     const peopleCount = document.createElement('p');
     peopleCount.className = 'collection-section__meta';
-    peopleCount.textContent = `${collection.members.length} персоналий вне вложенных династий`;
+    peopleCount.textContent = `${collection.members.length} персоналий вне вложенных династий${regions.length > 1 ? ` · ${regions.length} регионов` : ''}`;
     const peopleGallery = document.createElement('div');
-    peopleGallery.className = 'collection-gallery__people';
-    collection.members.forEach((person) => peopleGallery.appendChild(personButton(person)));
+    const hasRegionGroups = regions.length > 1 || (regions[0] && regions[0].region !== 'Прочие');
+    if (hasRegionGroups) {
+      peopleGallery.className = 'collection-region-groups';
+      regions.forEach(({ region, people }) => {
+        const group = document.createElement('section');
+        group.className = 'collection-region';
+        group.dataset.region = region;
+        const groupHeading = document.createElement('h3');
+        groupHeading.className = 'collection-region__title';
+        groupHeading.textContent = region;
+        const groupCount = document.createElement('p');
+        groupCount.className = 'collection-region__meta';
+        groupCount.textContent = `${people.length} персоналий`;
+        const groupGrid = document.createElement('div');
+        groupGrid.className = 'collection-gallery__people';
+        people.forEach((person) => groupGrid.appendChild(personButton(person)));
+        group.append(groupHeading, groupCount, groupGrid);
+        peopleGallery.appendChild(group);
+      });
+    } else {
+      peopleGallery.className = 'collection-gallery__people';
+      collection.members.forEach((person) => peopleGallery.appendChild(personButton(person)));
+    }
     peopleSection.append(peopleHeading, peopleCount, peopleGallery);
     treeGenerations.appendChild(peopleSection);
 
@@ -309,14 +347,15 @@
     backButton.lastChild.textContent = backText;
     document.querySelector('.tree-intro__hint').hidden = isCollection;
     document.getElementById('treeScroll').setAttribute('aria-label', isCollection
-      ? 'Подборка: Викинги. Группы персон не обозначают родственные связи.'
+      ? 'Подборка: Викинги. Люди с прозвищами сгруппированы по странам и регионам; группы не обозначают родственные связи.'
       : `Древо: ${dynasty.name}. На небольшом экране прокручивайте древо по горизонтали.`);
     const meta = document.getElementById('treeMeta');
     meta.replaceChildren();
     const nested = isCollection ? collectionNestedDynasties(dynasty) : [];
+    const regions = isCollection ? [...new Set(dynasty.members.map((person) => person.region).filter(Boolean))] : [];
     const metaParts = [dynasty.period, dynasty.country];
     if (isCollection) {
-      metaParts.push(`Отдельных людей: ${dynasty.members.length}`, `Вложенных династий: ${nested.length}`);
+      metaParts.push(`Отдельных людей: ${dynasty.members.length}`, `Регионов: ${regions.length}`, `Вложенных династий: ${nested.length}`);
     } else {
       metaParts.push(`${dynasty.members.length} персоналий`);
     }
