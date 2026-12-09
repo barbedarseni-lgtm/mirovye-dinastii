@@ -19,10 +19,10 @@
           bio: 'Сын Льва III. Укрепил армию, вёл войны с болгарами и арабами, продолжал иконоборчество.', father: 'isaur_leo_iii', children: ['isaur_leo_iv'] },
         { id: 'isaur_leo_iv', name: 'Лев IV', born: 750, died: 780, title: 'Византийский император', reign: 'Правление: 775–780', generation: 2, nickname: 'Хазар',
           bio: 'Сын Константина V. Продолжал политику отца, но правил недолго.', father: 'isaur_constantine_v', children: ['isaur_constantine_vi'] },
+        { id: 'isaur_irene', name: 'Ирина', born: 'ок. 752', died: 803, title: 'Византийская императрица', reign: 'Самостоятельное правление: 797–802', generation: 2,
+          bio: 'Жена Льва IV и мать Константина VI. В 787 году восстановила иконопочитание; первая женщина, самостоятельно правившая Византией.', children: ['isaur_constantine_vi'] },
         { id: 'isaur_constantine_vi', name: 'Константин VI', born: 771, died: 'после 797', title: 'Византийский император', reign: 'Правление: 780–797', generation: 3,
-          bio: 'Сын Льва IV. Наследовал ребёнком, правил с матерью Ириной и был ею свергнут.', father: 'isaur_leo_iv' },
-        { id: 'isaur_irene', name: 'Ирина', born: 'ок. 752', died: 803, title: 'Византийская императрица', reign: 'Самостоятельное правление: 797–802', generation: 3,
-          bio: 'Мать Константина VI. В 787 году восстановила иконопочитание; первая женщина, самостоятельно правившая Византией.', children: ['isaur_constantine_vi'] }
+          bio: 'Сын Льва IV и Ирины. Наследовал ребёнком, правил с матерью Ириной и был ею свергнут.', father: 'isaur_leo_iv', mother: 'isaur_irene' }
       ].map(member)
     }
   });

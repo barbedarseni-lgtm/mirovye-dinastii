@@ -292,30 +292,124 @@
     treeConnections.setAttribute('viewBox', `0 0 ${width} ${height}`);
     treeConnections.replaceChildren();
 
-    dynasty.members.forEach((person) => {
-      ['father', 'mother'].forEach((parentKey) => {
-        const parentId = person[parentKey];
-        if (!parentId || !memberMap.has(parentId)) return;
-        const parentNode = treeGenerations.querySelector(`[data-person-id="${parentId}"]`);
-        const childNode = treeGenerations.querySelector(`[data-person-id="${person.id}"]`);
-        if (!parentNode || !childNode) return;
+    const nodeRects = new Map();
+    treeGenerations.querySelectorAll('[data-person-id]').forEach((node) => {
+      nodeRects.set(node.dataset.personId, node.getBoundingClientRect());
+    });
 
-        const parentRect = parentNode.getBoundingClientRect();
-        const childRect = childNode.getBoundingClientRect();
+    const edges = [];
+    dynasty.members.forEach((person) => {
+      const childRect = nodeRects.get(person.id);
+      if (!childRect) return;
+      const validParents = ['father', 'mother']
+        .map((parentKey) => person[parentKey])
+        .filter((parentId, index, list) => parentId && memberMap.has(parentId) && nodeRects.has(parentId) && list.indexOf(parentId) === index);
+      if (!validParents.length) return;
+
+      const sortedParents = [...validParents].sort((a, b) => {
+        const rectA = nodeRects.get(a);
+        const rectB = nodeRects.get(b);
+        return (rectA.left + rectA.width / 2) - (rectB.left + rectB.width / 2);
+      });
+
+      sortedParents.forEach((parentId, index) => {
+        const parent = memberMap.get(parentId);
+        const parentRect = nodeRects.get(parentId);
+        const offsetX = sortedParents.length === 2 ? (index === 0 ? -6 : 6) : 0;
         const startX = parentRect.left + parentRect.width / 2 - canvasRect.left;
         const startY = parentRect.bottom - canvasRect.top;
-        const endX = childRect.left + childRect.width / 2 - canvasRect.left;
+        const endX = childRect.left + childRect.width / 2 - canvasRect.left + offsetX;
         const endY = childRect.top - canvasRect.top;
-        const middleY = startY + Math.max(12, (endY - startY) / 2);
+        edges.push({
+          parentId,
+          childId: person.id,
+          gapKey: `${parent.generation}->${person.generation}`,
+          startX,
+          startY,
+          endX,
+          endY
+        });
+      });
+    });
+
+    // Группируем линии по промежуткам поколений и разносим по вертикали
+    // только пересекающиеся горизонтальные шины разных родителей.
+    const edgesByGap = new Map();
+    edges.forEach((edge) => {
+      if (!edgesByGap.has(edge.gapKey)) edgesByGap.set(edge.gapKey, []);
+      edgesByGap.get(edge.gapKey).push(edge);
+    });
+
+    edgesByGap.forEach((gapEdges) => {
+      const parentsInGap = new Map();
+      gapEdges.forEach((edge) => {
+        if (!parentsInGap.has(edge.parentId)) {
+          parentsInGap.set(edge.parentId, {
+            parentId: edge.parentId,
+            startX: edge.startX,
+            minX: Math.min(edge.startX, edge.endX),
+            maxX: Math.max(edge.startX, edge.endX),
+            maxStartY: edge.startY,
+            minEndY: edge.endY,
+            edges: []
+          });
+        }
+        const group = parentsInGap.get(edge.parentId);
+        group.minX = Math.min(group.minX, edge.startX, edge.endX);
+        group.maxX = Math.max(group.maxX, edge.startX, edge.endX);
+        group.maxStartY = Math.max(group.maxStartY, edge.startY);
+        group.minEndY = Math.min(group.minEndY, edge.endY);
+        group.edges.push(edge);
+      });
+
+      const parentGroups = [...parentsInGap.values()].sort((a, b) => a.minX - b.minX || a.startX - b.startX);
+      const lanes = [];
+      parentGroups.forEach((group) => {
+        let laneIndex = lanes.findIndex((spans) => spans.every((span) => group.minX > span.maxX + 8 || group.maxX < span.minX - 8));
+        if (laneIndex === -1) {
+          laneIndex = lanes.length;
+          lanes.push([]);
+        }
+        lanes[laneIndex].push({ minX: group.minX, maxX: group.maxX });
+        group.lane = laneIndex;
+      });
+
+      const laneCount = Math.max(1, lanes.length);
+      const gapStartY = Math.max(...parentGroups.map((group) => group.maxStartY));
+      const gapEndY = Math.min(...parentGroups.map((group) => group.minEndY));
+      const available = Math.max(16, gapEndY - gapStartY);
+      const bandTop = gapStartY + Math.min(10, available * 0.2);
+      const bandBottom = Math.max(bandTop + 4, Math.min(gapStartY + 34, gapEndY - 12));
+
+      parentGroups.forEach((group) => {
+        const rawBusY = laneCount === 1
+          ? Math.round((bandTop + bandBottom) / 2)
+          : Math.round(bandTop + ((group.lane + 0.5) * (bandBottom - bandTop)) / laneCount);
+        const busY = Math.max(group.maxStartY + 8, Math.min(group.minEndY - 8, rawBusY));
 
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', `M ${startX} ${startY} V ${middleY} H ${endX} V ${endY}`);
+        if (group.edges.length === 1) {
+          const edge = group.edges[0];
+          path.setAttribute('d', `M ${edge.startX} ${edge.startY} V ${busY} H ${edge.endX} V ${edge.endY}`);
+        } else {
+          const minBusX = Math.min(group.startX, ...group.edges.map((edge) => edge.endX));
+          const maxBusX = Math.max(group.startX, ...group.edges.map((edge) => edge.endX));
+          const segments = [`M ${group.startX} ${group.edges[0].startY} V ${busY}`];
+          if (maxBusX - minBusX > 0.5) segments.push(`M ${minBusX} ${busY} H ${maxBusX}`);
+          group.edges.forEach((edge) => {
+            segments.push(`M ${edge.endX} ${busY} V ${edge.endY}`);
+          });
+          path.setAttribute('d', segments.join(' '));
+        }
         treeConnections.appendChild(path);
-        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        dot.setAttribute('cx', endX);
-        dot.setAttribute('cy', endY - 2);
-        dot.setAttribute('r', 2.5);
-        treeConnections.appendChild(dot);
+
+        group.edges.forEach((edge) => {
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', edge.endX);
+          dot.setAttribute('cy', edge.endY - 2);
+          dot.setAttribute('r', 2.5);
+          treeConnections.appendChild(dot);
+        });
       });
     });
   }
@@ -432,8 +526,11 @@
     document.getElementById('modalResearchBlock').hidden = !hasResearch;
     fillSource('modalNicknameSource', hasResearch ? person.nicknameSource : '', person.nicknameSourceLabel);
 
-    document.getElementById('modalPhotoMeta').textContent = person.photo
-      ? `${person.photoKind ? `${person.photoKind}. ` : ''}${person.photoArtist}. ${person.photoLicense}.`
+    const photoMetaParts = [person.photoKind, person.photoArtist, person.photoLicense]
+      .map((part) => String(part || '').trim().replace(/\.+$/, ''))
+      .filter(Boolean);
+    document.getElementById('modalPhotoMeta').textContent = person.photo && photoMetaParts.length
+      ? `${photoMetaParts.join('. ')}.`
       : '';
     fillSource('modalPhotoSource', person.photoSource, 'Источник изображения и лицензия');
 
@@ -890,7 +987,12 @@
   });
   window.addEventListener('resize', scheduleConnections, { passive: true });
   if ('ResizeObserver' in window) {
-    new ResizeObserver(scheduleConnections).observe(treeScroll);
+    const connectionObserver = new ResizeObserver(scheduleConnections);
+    connectionObserver.observe(treeScroll);
+    connectionObserver.observe(treeCanvas);
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleConnections);
   }
 
   updateThemeControl();
