@@ -3,12 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f6f4">
-  <meta name="description" content="Интерактивные древа мировых династий: исторические изображения, биографии и устоявшиеся прозвища со ссылками на источники.">
-  <meta name="build-id" content="dynasties-2026-12-09-v78">
+  <meta name="theme-color" content="#FAF7F2">
+  <meta name="description" content="Исследовательский справочник мировых правящих династий: родословные древа, хронология, география, сравнение домов, биографии и верифицированные источники прозвищ.">
+  <meta name="build-id" content="dynasties-2026-12-12-v79">
   <title>Мировые династии правления</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./src/styles.css?v=77">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="./src/styles.css?v=79">
   <script>
     try {
       if (localStorage.getItem('dynasties-theme') === 'dark') {
@@ -16,6 +20,8 @@
       }
     } catch (_) { /* Тема по умолчанию остаётся светлой. */ }
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <script src="./src/data.js?v=56" defer></script>
   <script src="./src/european-dynasties.js?v=56" defer></script>
   <script src="./src/piasts.js?v=78" defer></script>
@@ -131,762 +137,1407 @@
   <script src="./src/hauteville-nicknames.js?v=65" defer></script>
   <script src="./src/habsburg-nicknames.js?v=68" defer></script>
   <script src="./src/remaining-nicknames.js?v=63" defer></script>
-  <script src="./src/app.js?v=78" defer></script>
+  <script src="./src/editorial-meta.js?v=79" defer></script>
+  <script src="./src/app.js?v=79" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Перейти к содержанию</a>
+
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress__bar" id="readingProgressBar"></div>
+  </div>
+
   <header class="site-header">
     <div class="site-header__inner">
-      <button class="brand" id="homeButton" type="button" aria-label="Перейти к списку династий">
-        <span class="brand__mark" aria-hidden="true">МД</span>
-        <span class="brand__text">Мировые династии</span>
+      <button class="brand" id="homeButton" type="button" aria-label="Перейти к главной странице исследования">
+        <span class="brand__crest" aria-hidden="true">МД</span>
+        <span class="brand__titles">
+          <span class="brand__text">Мировые династии</span>
+          <span class="brand__sub">Историко-генеалогический атлас</span>
+        </span>
       </button>
-      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
-        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span id="themeLabel">Тёмная тема</span>
-      </button>
+
+      <div class="header-actions">
+        <button class="header-btn" id="printButton" type="button" aria-label="Открыть версию для печати или сохранения в PDF">
+          <i data-lucide="printer" aria-hidden="true"></i>
+          <span class="header-btn__text-sm">Печать / PDF</span>
+        </button>
+        <button class="header-btn theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Включить тёмную тему">
+          <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true"><i data-lucide="moon"></i></span>
+          <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true"><i data-lucide="sun"></i></span>
+          <span id="themeLabel">Тёмная тема</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="page-shell">
-    <section id="dynastyScreen" aria-labelledby="pageTitle">
-      <div class="hero">
-        <div class="hero__copy">
-          <p class="kicker">Интерактивная родословная</p>
-          <h1 id="pageTitle">Мировые династии правления</h1>
-           <p class="hero__lead">Проследите смену поколений и познакомьтесь с людьми, чьи решения меняли историю. <span id="heroDynastyCountText">Династии</span> — с историческими изображениями, биографиями и источниками прозвищ.</p>
-        </div>
-        <dl class="hero__stats" aria-label="Краткая статистика">
-           <div><dt>Династии</dt><dd id="dynastyStat">—</dd></div>
-           <div><dt>Персоналий</dt><dd id="figureStat">—</dd></div>
-           <div><dt>Охват</dt><dd id="periodStat">—</dd></div>
-        </dl>
+  <div class="mobile-toc" id="mobileToc">
+    <button class="mobile-toc__trigger" id="mobileTocTrigger" type="button" aria-expanded="false" aria-controls="mobileTocPanel">
+      <span class="mobile-toc__left">
+        <i data-lucide="list" aria-hidden="true"></i>
+        <span>Содержание: <span class="mobile-toc__active" id="mobileTocCurrent">Паспорт исследования</span></span>
+      </span>
+      <i data-lucide="chevron-down" aria-hidden="true"></i>
+    </button>
+    <nav class="mobile-toc__panel" id="mobileTocPanel" aria-label="Содержание страницы" hidden></nav>
+  </div>
+
+  <div class="journal-layout">
+    <aside class="toc-rail" aria-label="Оглавление исследования">
+      <div class="toc-rail__title">Содержание</div>
+      <nav aria-label="Разделы исследования">
+        <ul class="toc-list" id="desktopTocList"></ul>
+      </nav>
+      <div class="toc-rail__meta">
+        <div><strong>Охват:</strong> <span id="tocPeriodStat" class="tabular">VI в. до н. э. – XXI в.</span></div>
+        <div><strong>Стандарты:</strong> <button type="button" class="glossary-trigger" data-footnote="1">источники [1]</button>, <button type="button" class="glossary-trigger" data-footnote="3">Wikimedia Commons [3]</button></div>
       </div>
+    </aside>
 
-      <div class="section-heading">
-        <div>
-          <p class="section-heading__label">Коллекция</p>
-          <h2>Выберите династию</h2>
-        </div>
-        <p>Нажмите на доступную карточку, чтобы открыть семейное древо.</p>
-      </div>
+    <main class="page-shell" id="mainContent">
+      <section id="dynastyScreen" aria-labelledby="pageTitle">
+        <section id="sec-passport" class="editorial-section editorial-section--first" data-toc-label="Паспорт исследования">
+          <div class="masthead">
+            <div>
+              <h1 class="masthead__title" id="pageTitle">Мировые династии правления</h1>
+              <p class="masthead__lead">Проследите смену поколений и познакомьтесь с людьми, чьи решения меняли историю. <span id="heroDynastyCountText">Династии</span>: исторические изображения, биографии и верифицированные источники прозвищ<button type="button" class="footnote-ref" data-footnote="1" aria-label="Примечание 1">[1]</button>.</p>
+            </div>
 
-       <div class="catalog-tools" aria-label="Поиск и навигация по каталогу">
-         <div class="catalog-searches">
-         <label class="catalog-search" for="dynastySearch">
-           <span class="catalog-search__label">Поиск по династиям и странам</span>
-           <span class="catalog-search__field">
-             <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-             <input id="dynastySearch" type="search" autocomplete="off" spellcheck="false" placeholder="Например: Романовы, Китай или ё → е" aria-describedby="catalogSearchStatus">
-             <button id="clearDynastySearch" class="catalog-search__clear" type="button" aria-label="Очистить поиск" hidden>×</button>
-           </span>
-         </label>
-         <div class="catalog-search" id="personSearchRoot">
-           <span class="catalog-search__label" id="personSearchLabel">Поиск по правителям</span>
-           <span class="catalog-search__field">
-             <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-             <input id="personSearch" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="personSearchResults" aria-describedby="personSearchStatus" aria-labelledby="personSearchLabel" placeholder="Например: Екатерина, Грозный или ё → е">
-             <button id="clearPersonSearch" class="catalog-search__clear" type="button" aria-label="Очистить поиск по правителям" hidden>×</button>
-           </span>
-           <div class="person-search__results" id="personSearchResults" role="listbox" aria-labelledby="personSearchLabel" hidden></div>
-           <p id="personSearchStatus" class="catalog-search__status" aria-live="polite"></p>
-         </div>
-         </div>
-         <p id="catalogSearchStatus" class="catalog-search__status" aria-live="polite"></p>
-         <nav class="alphabet-index" id="alphabetIndex" aria-label="Алфавитный указатель династий" hidden></nav>
-         <div id="nestedDynastyResults" class="collection-search-results" hidden></div>
-       </div>
+            <dl class="masthead__metrics" aria-label="Краткая статистика исследования">
+              <div class="metric-item"><dt>Династии в каталоге</dt><dd id="dynastyStat">—</dd></div>
+              <div class="metric-item"><dt>Исторических персоналий</dt><dd id="figureStat">—</dd></div>
+              <div class="metric-item"><dt>Подтверждённых прозвищ</dt><dd id="nicknameStat">—</dd></div>
+              <div class="metric-item"><dt>Хронологический охват</dt><dd id="periodStat">—</dd></div>
+            </dl>
 
-        <div class="collection-callout" aria-labelledby="collectionsTitle">
-          <div>
-            <p class="collection-callout__label">Подборки</p>
-            <h3 id="collectionsTitle">Викинги</h3>
-            <p id="collectionCalloutText">Отдельные люди с прозвищами и вложенные династии Инглинги, Хорфагеры и Кнютлинги. Всё это доступно в общем поиске династий и правителей.</p>
+            <div class="passport" aria-labelledby="passportTitle">
+              <div class="passport__head">
+                <h2 class="passport__title" id="passportTitle">Паспорт исследования</h2>
+                <span class="passport__edition">Свободный статический архив · 31 регион</span>
+              </div>
+              <dl class="passport__grid">
+                <div class="passport__item">
+                  <dt>Цель и предмет</dt>
+                  <dd>Систематизация правящих династий Европы, Азии и Ближнего Востока: генеалогическая преемственность, сравнительная хронология и источниковедческая проверка <button type="button" class="glossary-trigger" data-glossary="epithet">историографических прозвищ</button><button type="button" class="footnote-ref" data-footnote="2" aria-label="Примечание 2">[2]</button>.</dd>
+                </div>
+                <div class="passport__item">
+                  <dt>Хронологические рамки</dt>
+                  <dd>От основания державы Ахеменидов (559 г. до н. э.) до действующих конституционных монархий XXI века<button type="button" class="footnote-ref" data-footnote="5" aria-label="Примечание 5">[5]</button>.</dd>
+                </div>
+                <div class="passport__item">
+                  <dt>Генеалогический метод</dt>
+                  <dd>Поколенная реконструкция связей (<button type="button" class="glossary-trigger" data-glossary="agnatic">агнатическое родство</button>, <button type="button" class="glossary-trigger" data-glossary="cognatic">когнатическое наследование</button>, <button type="button" class="glossary-trigger" data-glossary="rota">лествичное право</button> и <button type="button" class="glossary-trigger" data-glossary="regency">регентство</button>) с отбором ключевых ветвей<button type="button" class="footnote-ref" data-footnote="4" aria-label="Примечание 4">[4]</button>.</dd>
+                </div>
+                <div class="passport__item">
+                  <dt>Источниковая и визуальная база</dt>
+                  <dd>Разделение ранних хроник и современных работ; строгая <button type="button" class="glossary-trigger" data-glossary="attribution">атрибуция</button> портретов, миниатюр, монет и <button type="button" class="glossary-trigger" data-glossary="sphragistics">сфрагистики</button> по Wikimedia Commons<button type="button" class="footnote-ref" data-footnote="3" aria-label="Примечание 3">[3]</button>.</dd>
+                </div>
+              </dl>
+            </div>
           </div>
-          <button class="collection-callout__action" type="button" data-dynasty="vikings" aria-label="Открыть подборку людей эпохи викингов">Открыть подборку <span aria-hidden="true">→</span></button>
-        </div>
+        </section>
 
-        <div class="dynasty-grid" id="dynastyCatalog">
+        <section id="sec-timeline" class="editorial-section" data-toc-label="Хронологическая шкала">
+          <div class="section-header">
+            <div>
+              <h2>Хронологическая шкала династий</h2>
+              <p class="section-lead">Сопоставление эпох правления по пяти макрорегионам от VI века до н. э. до наших дней. Выберите полосу династии, чтобы увидеть сводку, открыть родословное древо или добавить её в сравнение.</p>
+            </div>
+          </div>
 
+          <div class="timeline-controls">
+            <div class="pill-group" id="timelineRegionFilter" role="group" aria-label="Фильтр шкалы по макрорегионам"></div>
+            <div class="segmented" role="group" aria-label="Масштаб хронологической шкалы">
+              <button type="button" data-timeline-scale="1" aria-pressed="true">1×</button>
+              <button type="button" data-timeline-scale="1.7" aria-pressed="false">1.7×</button>
+              <button type="button" data-timeline-scale="2.8" aria-pressed="false">2.8×</button>
+            </div>
+          </div>
 
+          <div class="timeline-frame">
+            <div class="timeline-scroll" id="timelineScroll" tabindex="0" aria-label="Интерактивная хронологическая шкала династий">
+              <div class="timeline-canvas" id="timelineCanvas"></div>
+            </div>
+            <div class="timeline-inspector" id="timelineInspector" aria-live="polite">
+              <div class="timeline-inspector__info">
+                <div class="timeline-inspector__title">Выберите династию на шкале</div>
+                <div class="timeline-inspector__meta">Наведите курсор или перейдите с клавиатуры на любую полосу, чтобы увидеть годы правления, столицу и число фигур.</div>
+              </div>
+              <div class="timeline-inspector__actions" id="timelineInspectorActions"></div>
+            </div>
+          </div>
+        </section>
 
+        <section id="sec-map" class="editorial-section" data-toc-label="География и столицы">
+          <div class="section-header">
+            <div>
+              <h2>География династий и исторические центры</h2>
+              <p class="section-lead">Столицы и ключевые политические центры правящих домов, включая государства в <button type="button" class="glossary-trigger" data-glossary="union">личной унии</button>. Фильтрация по эпохе синхронно обновляет маркеры на карте.</p>
+            </div>
+          </div>
+
+          <div class="map-controls">
+            <div class="pill-group" id="mapEpochFilter" role="group" aria-label="Фильтр карты по историческим эпохам"></div>
+            <button type="button" class="header-btn" id="mapResetBtn">
+              <i data-lucide="compass" aria-hidden="true"></i>
+              <span>Показать весь мир</span>
+            </button>
+          </div>
+
+          <div class="map-plate">
+            <div class="map-container" id="dynastyMap" role="region" aria-label="Интерактивная карта центров мировых династий"></div>
+            <div class="map-caption">
+              <div class="map-legend" id="mapLegend"></div>
+              <span id="mapStatusText" class="tabular"></span>
+            </div>
+            <details class="map-keyboard-nav">
+              <summary>Указатель столиц для клавиатурной навигации (без перетаскивания карты)</summary>
+              <div class="map-keyboard-list" id="mapKeyboardList"></div>
+            </details>
+          </div>
+        </section>
+
+        <section id="sec-compare" class="editorial-section" data-toc-label="Сравнение династий">
+          <div class="section-header">
+            <div>
+              <h2>Сравнить две династии</h2>
+              <p class="section-lead">Сопоставьте бок о бок хронологию, структуру древа, пик могущества, ключевые реформы, причины упадка или трансформации и историческое наследие любых двух домов.</p>
+            </div>
+          </div>
+
+          <div class="compare-bar">
+            <div class="compare-select-field">
+              <label for="compareSelectA">Первая династия</label>
+              <select id="compareSelectA"></select>
+            </div>
+            <button class="compare-swap-btn" id="compareSwapBtn" type="button" aria-label="Поменять выбранные династии местами">
+              <i data-lucide="arrow-left-right" aria-hidden="true"></i>
+            </button>
+            <div class="compare-select-field">
+              <label for="compareSelectB">Вторая династия</label>
+              <select id="compareSelectB"></select>
+            </div>
+          </div>
+
+          <div class="compare-presets" id="comparePresets" aria-label="Быстрые пары для сравнения">
+            <span>Готовые сопоставления:</span>
+          </div>
+
+          <div class="compare-table-wrap">
+            <table class="compare-table" id="compareTable">
+              <thead>
+                <tr>
+                  <th scope="col">Критерий</th>
+                  <th scope="col" id="compareHeadA"></th>
+                  <th scope="col" id="compareHeadB"></th>
+                </tr>
+              </thead>
+              <tbody id="compareBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-catalog" class="editorial-section" data-toc-label="Каталог династий">
+          <div class="section-header">
+            <div>
+              <h2>Каталог династий и поиск по правителям</h2>
+              <p class="section-lead">Ищите конкретную династию, страну или правителя по имени и прозвищу. Фильтруйте коллекцию по макрорегиону, эпохе и статусу или переключайте способ группировки.</p>
+            </div>
+          </div>
+
+          <div class="catalog-tools" aria-label="Поиск и фильтры каталога">
+            <div class="catalog-searches">
+              <label class="catalog-search" for="dynastySearch">
+                <span class="catalog-search__label">Поиск по династиям и странам</span>
+                <span class="catalog-search__field">
+                  <i data-lucide="search" aria-hidden="true"></i>
+                  <input id="dynastySearch" type="search" autocomplete="off" spellcheck="false" placeholder="Например: Романовы, Китай или ё → е" aria-describedby="catalogSearchStatus">
+                  <button id="clearDynastySearch" class="catalog-search__clear" type="button" aria-label="Очистить поиск" hidden>×</button>
+                </span>
+              </label>
+              <div class="catalog-search" id="personSearchRoot">
+                <span class="catalog-search__label" id="personSearchLabel">Поиск по правителям и прозвищам</span>
+                <span class="catalog-search__field">
+                  <i data-lucide="user-search" aria-hidden="true"></i>
+                  <input id="personSearch" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="personSearchResults" aria-describedby="personSearchStatus" aria-labelledby="personSearchLabel" placeholder="Например: Екатерина, Грозный, Николай 2">
+                  <button id="clearPersonSearch" class="catalog-search__clear" type="button" aria-label="Очистить поиск по правителям" hidden>×</button>
+                </span>
+                <div class="person-search__results" id="personSearchResults" role="listbox" aria-labelledby="personSearchLabel" hidden></div>
+                <p id="personSearchStatus" class="catalog-search__status" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="catalog-filters" aria-label="Фильтры каталога">
+              <div class="filter-field">
+                <label for="filterRegion">Макрорегион</label>
+                <select id="filterRegion">
+                  <option value="all">Все регионы</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="filterEpoch">Историческая эпоха</label>
+                <select id="filterEpoch">
+                  <option value="all">Все эпохи</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="filterStatus">Статус династии</label>
+                <select id="filterStatus">
+                  <option value="all">Все (правящие и угасшие)</option>
+                  <option value="ruling">Правящие по сей день</option>
+                  <option value="extinct">Угасшие / утратившие престол</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <button type="button" class="header-btn" id="resetCatalogFilters">
+                  <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                  <span>Сбросить фильтры</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="catalog-toolbar">
+              <p id="catalogSearchStatus" class="catalog-search__status" aria-live="polite"></p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <button type="button" class="header-btn" id="toggleAllCountriesBtn" hidden>Раскрыть все страны</button>
+                <div class="segmented" role="group" aria-label="Способ отображения каталога">
+                  <button type="button" data-catalog-view="cards" aria-pressed="true"><i data-lucide="layout-grid" aria-hidden="true"></i><span>Карточки</span></button>
+                  <button type="button" data-catalog-view="chronological" aria-pressed="false"><i data-lucide="clock" aria-hidden="true"></i><span>Хронология</span></button>
+                  <button type="button" data-catalog-view="countries" aria-pressed="false"><i data-lucide="globe" aria-hidden="true"></i><span>По странам</span></button>
+                </div>
+              </div>
+            </div>
+
+            <nav class="alphabet-index" id="alphabetIndex" aria-label="Алфавитный указатель династий" hidden></nav>
+            <div id="nestedDynastyResults" class="collection-search-results" hidden></div>
+          </div>
+
+          <div class="collection-callout" id="vikingsCallout" aria-labelledby="collectionsTitle">
+            <div class="collection-callout__copy">
+              <h3 id="collectionsTitle"><i data-lucide="compass" aria-hidden="true"></i> Специальная подборка: Викинги</h3>
+              <p id="collectionCalloutText">Отдельные люди с прозвищами и вложенные династии Инглинги, Хорфагеры и Кнютлинги. Всё это доступно в общем поиске династий и правителей<button type="button" class="footnote-ref" data-footnote="6" aria-label="Примечание 6">[6]</button>.</p>
+            </div>
+            <button class="collection-callout__action" type="button" data-dynasty="vikings" aria-label="Открыть подборку людей эпохи викингов">
+              <span>Открыть подборку</span>
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="catalog-empty" id="catalogEmpty" hidden>
+            <p>По выбранному сочетанию фильтров и запроса династии не найдены.</p>
+            <button type="button" class="header-btn catalog-empty__btn" id="emptyResetBtn">Показать весь каталог</button>
+          </div>
+
+          <div class="dynasty-grid" id="dynastyCatalog">
           <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="romanovs" data-countries="Россия" aria-label="Открыть родословное древо Романовых">
-            <span class="dynasty-card__watermark" aria-hidden="true">Р</span>
-            <span class="dynasty-card__status">Древо доступно</span>
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
             <span class="dynasty-card__title">Романовы</span>
             <span class="dynasty-card__meta">1613–1917 · Россия</span>
             <span class="dynasty-card__description">Десять поколений правителей, регентов и наследников — от восстановления после Смуты до конца империи.</span>
-            <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
           </button>
 
           <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="rurikovichs" data-countries="Россия" aria-label="Открыть родословное древо Рюриковичей">
-           <span class="dynasty-card__watermark" aria-hidden="true">Рю</span>
-           <span class="dynasty-card__status">Древо доступно</span>
-           <span class="dynasty-card__title">Рюриковичи</span>
-          <span class="dynasty-card__meta">X–XVI века · Русь → Россия</span>
-          <span class="dynasty-card__description">Восемнадцать поколений одной ветви — от Владимира I в Киеве до Фёдора I в Москве.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Рюриковичи</span>
+            <span class="dynasty-card__meta">X–XVI века · Русь → Россия</span>
+            <span class="dynasty-card__description">Восемнадцать поколений одной ветви — от Владимира I в Киеве до Фёдора I в Москве.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="capetians" data-countries="Франция" aria-label="Открыть родословное древо Капетингов">
-          <span class="dynasty-card__watermark" aria-hidden="true">К</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Капетинги</span>
-          <span class="dynasty-card__meta">987–1328 · Франция</span>
-          <span class="dynasty-card__description">Пятнадцать королей прямой линии — от Гуго Капета до Карла IV, после которого престол перешёл к Валуа.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="capetians" data-countries="Франция" aria-label="Открыть родословное древо Капетингов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Капетинги</span>
+            <span class="dynasty-card__meta">987–1328 · Франция</span>
+            <span class="dynasty-card__description">Пятнадцать королей прямой линии — от Гуго Капета до Карла IV, после которого престол перешёл к Валуа.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="plantagenets" data-countries="Великобритания" aria-label="Открыть родословное древо Плантагенетов">
-          <span class="dynasty-card__watermark" aria-hidden="true">П</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Плантагенеты</span>
-          <span class="dynasty-card__meta">1154–1399 · Англия</span>
-          <span class="dynasty-card__description">Восемь королей и Чёрный принц — от Генриха II до Ричарда II, без отдельных ветвей Ланкастеров и Йорков.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="plantagenets" data-countries="Великобритания" aria-label="Открыть родословное древо Плантагенетов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Плантагенеты</span>
+            <span class="dynasty-card__meta">1154–1399 · Англия</span>
+            <span class="dynasty-card__description">Восемь королей и Чёрный принц — от Генриха II до Ричарда II, без отдельных ветвей Ланкастеров и Йорков.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="piasts" data-countries="Польша" aria-label="Открыть родословное древо Пястов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Пя</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Пясты</span>
-          <span class="dynasty-card__meta">ок. 960–1370 · Польша</span>
-          <span class="dynasty-card__description">Двадцать пять представителей основной линии и связанных удельных ветвей — от Мешко I до Казимира III Великого.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="piasts" data-countries="Польша" aria-label="Открыть родословное древо Пястов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Пясты</span>
+            <span class="dynasty-card__meta">ок. 960–1370 · Польша</span>
+            <span class="dynasty-card__description">Двадцать пять представителей основной линии и связанных удельных ветвей — от Мешко I до Казимира III Великого.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="hohenstaufens" data-countries="Германия" aria-label="Открыть родословное древо Штауфенов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ш</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Штауфены</span>
-          <span class="dynasty-card__meta">1138–1285 · Империя и Сицилия</span>
-          <span class="dynasty-card__description">Десять правителей имперской и сицилийской линий — от Конрада III и Фридриха Барбароссы до Констанции II.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="hohenstaufens" data-countries="Германия" aria-label="Открыть родословное древо Штауфенов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Штауфены</span>
+            <span class="dynasty-card__meta">1138–1285 · Империя и Сицилия</span>
+            <span class="dynasty-card__description">Десять правителей имперской и сицилийской линий — от Конрада III и Фридриха Барбароссы до Констанции II.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="carolingians" data-countries="Франция · Германия" aria-label="Открыть родословное древо Каролингов">
-          <span class="dynasty-card__watermark" aria-hidden="true">К</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Каролинги</span>
-          <span class="dynasty-card__meta">751–987 · Франкское государство</span>
-          <span class="dynasty-card__description">Пятнадцать правителей — от Пипина Короткого и Карла Великого до последнего западнофранкского короля Людовика V.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="carolingians" data-countries="Франция · Германия" aria-label="Открыть родословное древо Каролингов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Каролинги</span>
+            <span class="dynasty-card__meta">751–987 · Франкское государство</span>
+            <span class="dynasty-card__description">Пятнадцать правителей — от Пипина Короткого и Карла Великого до последнего западнофранкского короля Людовика V.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="palaiologoi" data-countries="Турция · Греция" aria-label="Открыть родословное древо Палеологов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Па</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Палеологи</span>
-          <span class="dynasty-card__meta">1259–1453 · Византия</span>
-          <span class="dynasty-card__description">Последняя династия Византии — от восстановления империи Михаилом VIII до гибели Константина XI.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="palaiologoi" data-countries="Турция · Греция" aria-label="Открыть родословное древо Палеологов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Палеологи</span>
+            <span class="dynasty-card__meta">1259–1453 · Византия</span>
+            <span class="dynasty-card__description">Последняя династия Византии — от восстановления империи Михаилом VIII до гибели Константина XI.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="wessex" data-countries="Великобритания" aria-label="Открыть родословное древо Уэссекского дома">
-          <span class="dynasty-card__watermark" aria-hidden="true">У</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Уэссекская</span>
-          <span class="dynasty-card__meta">802–1066 · Уэссекс и Англия</span>
-          <span class="dynasty-card__description">Семнадцать правителей — от Эгберта и Альфреда Великого до Эдуарда Исповедника.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="wessex" data-countries="Великобритания" aria-label="Открыть родословное древо Уэссекского дома">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Уэссекская</span>
+            <span class="dynasty-card__meta">802–1066 · Уэссекс и Англия</span>
+            <span class="dynasty-card__description">Семнадцать правителей — от Эгберта и Альфреда Великого до Эдуарда Исповедника.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="tudors" data-countries="Великобритания" aria-label="Открыть родословное древо Тюдоров">
-          <span class="dynasty-card__watermark" aria-hidden="true">Т</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Тюдоры</span>
-          <span class="dynasty-card__meta">1485–1603 · Англия</span>
-          <span class="dynasty-card__description">Шесть монархов — от Генриха VII до Елизаветы I, включая девятидневное правление Джейн Грей.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="tudors" data-countries="Великобритания" aria-label="Открыть родословное древо Тюдоров">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Тюдоры</span>
+            <span class="dynasty-card__meta">1485–1603 · Англия</span>
+            <span class="dynasty-card__description">Шесть монархов — от Генриха VII до Елизаветы I, включая девятидневное правление Джейн Грей.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="stuarts" data-countries="Великобритания" aria-label="Открыть родословное древо Стюартов">
-          <span class="dynasty-card__watermark" aria-hidden="true">С</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Стюарты</span>
-          <span class="dynasty-card__meta">1603–1714 · Англия и Шотландия</span>
-          <span class="dynasty-card__description">Шесть монархов — от Якова I до Анны, через казнь Карла I, Реставрацию и Славную революцию.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="stuarts" data-countries="Великобритания" aria-label="Открыть родословное древо Стюартов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Стюарты</span>
+            <span class="dynasty-card__meta">1603–1714 · Англия и Шотландия</span>
+            <span class="dynasty-card__description">Шесть монархов — от Якова I до Анны, через казнь Карла I, Реставрацию и Славную революцию.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="windsors" data-countries="Великобритания" aria-label="Открыть родословное древо Виндзоров">
-          <span class="dynasty-card__watermark" aria-hidden="true">В</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Виндзоры</span>
-          <span class="dynasty-card__meta">1917 — настоящее время · Великобритания</span>
-          <span class="dynasty-card__description">Пять монархов — от Георга V до Карла III, от переименования дома в 1917 году до наших дней.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="windsors" data-countries="Великобритания" aria-label="Открыть родословное древо Виндзоров">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Виндзоры</span>
+            <span class="dynasty-card__meta">1917 — настоящее время · Великобритания</span>
+            <span class="dynasty-card__description">Пять монархов — от Георга V до Карла III, от переименования дома в 1917 году до наших дней.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="hanovers" data-countries="Великобритания" aria-label="Открыть родословное древо Ганноверской династии">
-          <span class="dynasty-card__watermark" aria-hidden="true">Г</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Ганноверская</span>
-          <span class="dynasty-card__meta">1714–1901 · Великобритания</span>
-          <span class="dynasty-card__description">Шесть монархов и два принца — от Георга I до королевы Виктории.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="hanovers" data-countries="Великобритания" aria-label="Открыть родословное древо Ганноверской династии">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Ганноверская</span>
+            <span class="dynasty-card__meta">1714–1901 · Великобритания</span>
+            <span class="dynasty-card__description">Шесть монархов и два принца — от Георга I до королевы Виктории.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="bourbons" data-countries="Франция" aria-label="Открыть родословное древо Бурбонов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Б</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Бурбоны</span>
-          <span class="dynasty-card__meta">1589–1830 · Франция</span>
-          <span class="dynasty-card__description">Четырнадцать представителей старшей французской линии — от Генриха IV до Генриха V.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="bourbons" data-countries="Франция" aria-label="Открыть родословное древо Бурбонов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Бурбоны</span>
+            <span class="dynasty-card__meta">1589–1830 · Франция</span>
+            <span class="dynasty-card__description">Четырнадцать представителей старшей французской линии — от Генриха IV до Генриха V.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="bonapartes" data-countries="Франция" aria-label="Открыть родословное древо Бонапартов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Бо</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Бонапарты</span>
-          <span class="dynasty-card__meta">1804–1870 · Франция</span>
-          <span class="dynasty-card__description">Пять представителей дома — от Карло Бонапарте до Наполеона III.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="bonapartes" data-countries="Франция" aria-label="Открыть родословное древо Бонапартов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Бонапарты</span>
+            <span class="dynasty-card__meta">1804–1870 · Франция</span>
+            <span class="dynasty-card__description">Пять представителей дома — от Карло Бонапарте до Наполеона III.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="hohenzollerns" data-countries="Германия" aria-label="Открыть родословное древо Гогенцоллернов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Го</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Гогенцоллерны</span>
-          <span class="dynasty-card__meta">1701–1918 · Пруссия и Германия</span>
-          <span class="dynasty-card__description">Девять правителей и принц Август Вильгельм — от первого прусского короля до Вильгельма II.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="hohenzollerns" data-countries="Германия" aria-label="Открыть родословное древо Гогенцоллернов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Гогенцоллерны</span>
+            <span class="dynasty-card__meta">1701–1918 · Пруссия и Германия</span>
+            <span class="dynasty-card__description">Девять правителей и принц Август Вильгельм — от первого прусского короля до Вильгельма II.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="orangeNassau" data-countries="Нидерланды" aria-label="Открыть родословное древо Оранско-Нассауской династии">
-          <span class="dynasty-card__watermark" aria-hidden="true">О</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Оранско-Нассауская</span>
-          <span class="dynasty-card__meta">1815 — настоящее время · Нидерланды</span>
-          <span class="dynasty-card__description">Семь монархов — от Виллема I до Виллема-Александра.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="orangeNassau" data-countries="Нидерланды" aria-label="Открыть родословное древо Оранско-Нассауской династии">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Оранско-Нассауская</span>
+            <span class="dynasty-card__meta">1815 — настоящее время · Нидерланды</span>
+            <span class="dynasty-card__description">Семь монархов — от Виллема I до Виллема-Александра.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="bernadottes" data-countries="Швеция" aria-label="Открыть родословное древо Бернадотов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Бе</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Бернадоты</span>
-          <span class="dynasty-card__meta">1818 — настоящее время · Швеция</span>
-          <span class="dynasty-card__description">Семь королей и принц Густав Адольф — от Карла XIV Юхана до Карла XVI Густава.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="bernadottes" data-countries="Швеция" aria-label="Открыть родословное древо Бернадотов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Бернадоты</span>
+            <span class="dynasty-card__meta">1818 — настоящее время · Швеция</span>
+            <span class="dynasty-card__description">Семь королей и принц Густав Адольф — от Карла XIV Юхана до Карла XVI Густава.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="oldenburg" data-countries="Дания" aria-label="Открыть родословное древо Ольденбургской династии">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ол</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Ольденбургская</span>
-          <span class="dynasty-card__meta">1448–1863 · Дания</span>
-          <span class="dynasty-card__description">Шестнадцать королей и наследственный принц — от Кристиана I до Фредерика VII.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="oldenburg" data-countries="Дания" aria-label="Открыть родословное древо Ольденбургской династии">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Ольденбургская</span>
+            <span class="dynasty-card__meta">1448–1863 · Дания</span>
+            <span class="dynasty-card__description">Шестнадцать королей и наследственный принц — от Кристиана I до Фредерика VII.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="glucksburgs" data-countries="Дания" aria-label="Открыть родословное древо Глюксбургов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Гл</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Глюксбурги</span>
-          <span class="dynasty-card__meta">1863 — настоящее время · Дания</span>
-          <span class="dynasty-card__description">Шесть монархов — от Кристиана IX до Фредерика X.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="glucksburgs" data-countries="Дания" aria-label="Открыть родословное древо Глюксбургов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Глюксбурги</span>
+            <span class="dynasty-card__meta">1863 — настоящее время · Дания</span>
+            <span class="dynasty-card__description">Шесть монархов — от Кристиана IX до Фредерика X.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="savoy" data-countries="Италия" aria-label="Открыть родословное древо Савойской династии">
-          <span class="dynasty-card__watermark" aria-hidden="true">Са</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Савойская</span>
-          <span class="dynasty-card__meta">1861–1946 · Италия</span>
-          <span class="dynasty-card__description">Четыре короля объединённой Италии — от Виктора Эммануила II до Умберто II.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="savoy" data-countries="Италия" aria-label="Открыть родословное древо Савойской династии">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Савойская</span>
+            <span class="dynasty-card__meta">1861–1946 · Италия</span>
+            <span class="dynasty-card__description">Четыре короля объединённой Италии — от Виктора Эммануила II до Умберто II.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="vasa" data-countries="Швеция" aria-label="Открыть родословное древо Ваза">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ва</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Ваза</span>
-          <span class="dynasty-card__meta">1523–1654 · Швеция</span>
-          <span class="dynasty-card__description">Семь монархов — от Густава I до королевы Кристины.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="vasa" data-countries="Швеция" aria-label="Открыть родословное древо Ваза">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Ваза</span>
+            <span class="dynasty-card__meta">1523–1654 · Швеция</span>
+            <span class="dynasty-card__description">Семь монархов — от Густава I до королевы Кристины.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="jagiellons" data-countries="Польша · Литва" aria-label="Открыть родословное древо Ягеллонов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Я</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Ягеллоны</span>
-          <span class="dynasty-card__meta">1386–1572 · Польша и Литва</span>
-          <span class="dynasty-card__description">Семь королей — от Владислава II Ягайло до Сигизмунда II Августа.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="jagiellons" data-countries="Польша · Литва" aria-label="Открыть родословное древо Ягеллонов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Ягеллоны</span>
+            <span class="dynasty-card__meta">1386–1572 · Польша и Литва</span>
+            <span class="dynasty-card__description">Семь королей — от Владислава II Ягайло до Сигизмунда II Августа.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-         <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="rogvolodovichi" data-countries="Беларусь" aria-label="Открыть подборку правителей Рогволодовичей">
-           <span class="dynasty-card__watermark" aria-hidden="true">Ро</span>
-           <span class="dynasty-card__status">Древо доступно</span>
-           <span class="dynasty-card__title">Рогволодовичи</span>
-           <span class="dynasty-card__meta">ок. 978–XIII век · Беларусь</span>
-           <span class="dynasty-card__description">Полоцкая ветвь правителей от Рогволода и Изяслава до поздних князей; спорные реконструкции отмечены в карточках.</span>
-           <span class="dynasty-card__action">Открыть подборку <span aria-hidden="true">→</span></span>
-         </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="rogvolodovichi" data-countries="Беларусь" aria-label="Открыть подборку правителей Рогволодовичей">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Рогволодовичи</span>
+            <span class="dynasty-card__meta">ок. 978–XIII век · Беларусь</span>
+            <span class="dynasty-card__description">Полоцкая ветвь правителей от Рогволода и Изяслава до поздних князей; спорные реконструкции отмечены в карточках.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть подборку <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-         <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="gediminids" data-countries="Литва · Польша" aria-label="Открыть родословное древо Гедиминовичей">
-           <span class="dynasty-card__watermark" aria-hidden="true">Ге</span>
-           <span class="dynasty-card__status">Древо доступно</span>
-           <span class="dynasty-card__title">Гедиминовичи</span>
-           <span class="dynasty-card__meta">1316–1572 · Литва и Польша</span>
-           <span class="dynasty-card__description">Великие князья литовские от Гедимина до перехода к отдельной линии Ягеллонов, уже представленной в каталоге.</span>
-           <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-         </button>
-
-
-
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="gediminids" data-countries="Литва · Польша" aria-label="Открыть родословное древо Гедиминовичей">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Гедиминовичи</span>
+            <span class="dynasty-card__meta">1316–1572 · Литва и Польша</span>
+            <span class="dynasty-card__description">Великие князья литовские от Гедимина до перехода к отдельной линии Ягеллонов, уже представленной в каталоге.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
           <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="premyslids" data-countries="Чехия" aria-label="Открыть родословное древо Пржемысловичей">
-           <span class="dynasty-card__watermark" aria-hidden="true">Пр</span>
-           <span class="dynasty-card__status">Древо доступно</span>
-           <span class="dynasty-card__title">Пржемысловичи</span>
-           <span class="dynasty-card__meta">1158–1306 · Чехия</span>
-           <span class="dynasty-card__description">Шесть чешских королей — от Владислава II до Вацлава III.</span>
-           <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-         </button>
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Пржемысловичи</span>
+            <span class="dynasty-card__meta">1158–1306 · Чехия</span>
+            <span class="dynasty-card__description">Шесть чешских королей — от Владислава II до Вацлава III.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="arpads" data-countries="Венгрия" aria-label="Открыть родословное древо Арпадов">
-          <span class="dynasty-card__watermark" aria-hidden="true">А</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Арпады</span>
-          <span class="dynasty-card__meta">1000–1301 · Венгрия</span>
-          <span class="dynasty-card__description">Двадцать два короля — от святого Иштвана I до Андраша III.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="arpads" data-countries="Венгрия" aria-label="Открыть родословное древо Арпадов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Арпады</span>
+            <span class="dynasty-card__meta">1000–1301 · Венгрия</span>
+            <span class="dynasty-card__description">Двадцать два короля — от святого Иштвана I до Андраша III.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="bagrationi" data-countries="Грузия" aria-label="Открыть родословное древо Багратиони">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ба</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Багратиони</span>
-          <span class="dynasty-card__meta">1008–1490 · Грузия</span>
-          <span class="dynasty-card__description">Двадцать три правителя единого царства — от Баграта III до Константина II.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="bagrationi" data-countries="Грузия" aria-label="Открыть родословное древо Багратиони">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Багратиони</span>
+            <span class="dynasty-card__meta">1008–1490 · Грузия</span>
+            <span class="dynasty-card__description">Двадцать три правителя единого царства — от Баграта III до Константина II.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="nemanjic" data-countries="Сербия" aria-label="Открыть родословное древо Неманичей">
-          <span class="dynasty-card__watermark" aria-hidden="true">Н</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Неманичи</span>
-          <span class="dynasty-card__meta">1166–1371 · Сербия</span>
-          <span class="dynasty-card__description">Одиннадцать правителей — от Стефана Немании до Уроша V.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="nemanjic" data-countries="Сербия" aria-label="Открыть родословное древо Неманичей">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Неманичи</span>
+            <span class="dynasty-card__meta">1166–1371 · Сербия</span>
+            <span class="dynasty-card__description">Одиннадцать правителей — от Стефана Немании до Уроша V.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="luxembourgs" data-countries="Чехия · Германия" aria-label="Открыть родословное древо Люксембургов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Л</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Люксембурги</span>
-          <span class="dynasty-card__meta">1308–1437 · Чехия и империя</span>
-          <span class="dynasty-card__description">Пять правителей — от Генриха VII до Сигизмунда.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="luxembourgs" data-countries="Чехия · Германия" aria-label="Открыть родословное древо Люксембургов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Люксембурги</span>
+            <span class="dynasty-card__meta">1308–1437 · Чехия и империя</span>
+            <span class="dynasty-card__description">Пять правителей — от Генриха VII до Сигизмунда.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="isaurians" data-countries="Турция" aria-label="Открыть родословное древо Исаврийской династии">
-          <span class="dynasty-card__watermark" aria-hidden="true">И</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Исаврийская</span>
-          <span class="dynasty-card__meta">717–802 · Византия</span>
-          <span class="dynasty-card__description">Пять императоров — от Льва III до Ирины.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="isaurians" data-countries="Турция" aria-label="Открыть родословное древо Исаврийской династии">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Исаврийская</span>
+            <span class="dynasty-card__meta">717–802 · Византия</span>
+            <span class="dynasty-card__description">Пять императоров — от Льва III до Ирины.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="justinians" data-countries="Турция" aria-label="Открыть родословное древо Юстиниановой династии">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ю</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Юстинианова</span>
-          <span class="dynasty-card__meta">518–602 · Византия</span>
-          <span class="dynasty-card__description">Пять императоров — от Юстина I до Маврикия.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="justinians" data-countries="Турция" aria-label="Открыть родословное древо Юстиниановой династии">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Юстинианова</span>
+            <span class="dynasty-card__meta">518–602 · Византия</span>
+            <span class="dynasty-card__description">Пять императоров — от Юстина I до Маврикия.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="macedonians" data-countries="Турция · Греция" aria-label="Открыть родословное древо Македонской династии">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ма</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Македонская</span>
-          <span class="dynasty-card__meta">867–1056 · Византия</span>
-          <span class="dynasty-card__description">Девять императоров — от Василия I до Феодоры.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="macedonians" data-countries="Турция · Греция" aria-label="Открыть родословное древо Македонской династии">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Македонская</span>
+            <span class="dynasty-card__meta">867–1056 · Византия</span>
+            <span class="dynasty-card__description">Девять императоров — от Василия I до Феодоры.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="komnenos" data-countries="Турция · Греция" aria-label="Открыть родословное древо Комнинов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ко</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Комнины</span>
-          <span class="dynasty-card__meta">1057–1185 · Византия</span>
-          <span class="dynasty-card__description">Шесть императоров — от Исаака I до Андроника I.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="komnenos" data-countries="Турция · Греция" aria-label="Открыть родословное древо Комнинов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Комнины</span>
+            <span class="dynasty-card__meta">1057–1185 · Византия</span>
+            <span class="dynasty-card__description">Шесть императоров — от Исаака I до Андроника I.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="angeloi" data-countries="Турция · Греция" aria-label="Открыть родословное древо Ангелов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ан</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Ангелы</span>
-          <span class="dynasty-card__meta">1185–1204 · Византия</span>
-          <span class="dynasty-card__description">Три императора — от Исаака II до Алексея IV.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="angeloi" data-countries="Турция · Греция" aria-label="Открыть родословное древо Ангелов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Ангелы</span>
+            <span class="dynasty-card__meta">1185–1204 · Византия</span>
+            <span class="dynasty-card__description">Три императора — от Исаака II до Алексея IV.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="laskarids" data-countries="Турция" aria-label="Открыть родословное древо Ласкаридов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ла</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Ласкариды</span>
-          <span class="dynasty-card__meta">1205–1261 · Никейская империя</span>
-          <span class="dynasty-card__description">Четыре императора — от Феодора I до Иоанна IV.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="laskarids" data-countries="Турция" aria-label="Открыть родословное древо Ласкаридов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Ласкариды</span>
+            <span class="dynasty-card__meta">1205–1261 · Никейская империя</span>
+            <span class="dynasty-card__description">Четыре императора — от Феодора I до Иоанна IV.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="ptolemies" data-countries="Египет" aria-label="Открыть родословное древо Птолемеев">
-          <span class="dynasty-card__watermark" aria-hidden="true">Пт</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Птолемеи</span>
-          <span class="dynasty-card__meta">305–30 до н. э. · Египет</span>
-          <span class="dynasty-card__description">Семнадцать правителей — от Птолемея I до Цезариона.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="ptolemies" data-countries="Египет" aria-label="Открыть родословное древо Птолемеев">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Птолемеи</span>
+            <span class="dynasty-card__meta">305–30 до н. э. · Египет</span>
+            <span class="dynasty-card__description">Семнадцать правителей — от Птолемея I до Цезариона.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="seleucids" data-countries="Сирия · Ирак" aria-label="Открыть родословное древо Селевкидов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Се</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Селевкиды</span>
-          <span class="dynasty-card__meta">305–64 до н. э. · Сирия и Передняя Азия</span>
-          <span class="dynasty-card__description">Двадцать пять правителей — от Селевка I до Филиппа II.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="seleucids" data-countries="Сирия · Ирак" aria-label="Открыть родословное древо Селевкидов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Селевкиды</span>
+            <span class="dynasty-card__meta">305–64 до н. э. · Сирия и Передняя Азия</span>
+            <span class="dynasty-card__description">Двадцать пять правителей — от Селевка I до Филиппа II.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="argeads" data-countries="Греция · Северная Македония" aria-label="Открыть родословное древо Аргеадов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ар</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Аргеады</span>
-          <span class="dynasty-card__meta">413–309 до н. э. · Македония</span>
-          <span class="dynasty-card__description">Восемь царей поздней линии — от Архелая до Александра IV.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="argeads" data-countries="Греция · Северная Македония" aria-label="Открыть родословное древо Аргеадов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Аргеады</span>
+            <span class="dynasty-card__meta">413–309 до н. э. · Македония</span>
+            <span class="dynasty-card__description">Восемь царей поздней линии — от Архелая до Александра IV.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="antigonids" data-countries="Греция · Северная Македония" aria-label="Открыть родословное древо Антигонидов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ант</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Антигониды</span>
-          <span class="dynasty-card__meta">306–168 до н. э. · Македония</span>
-          <span class="dynasty-card__description">Семь правителей — от Антигона I до Персея.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="antigonids" data-countries="Греция · Северная Македония" aria-label="Открыть родословное древо Антигонидов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Антигониды</span>
+            <span class="dynasty-card__meta">306–168 до н. э. · Македония</span>
+            <span class="dynasty-card__description">Семь правителей — от Антигона I до Персея.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="achaemenids" data-countries="Иран" aria-label="Открыть родословное древо Ахеменидов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ах</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Ахемениды</span>
-          <span class="dynasty-card__meta">559–330 до н. э. · Персия</span>
-          <span class="dynasty-card__description">Тринадцать царей — от Кира Великого до Дария III.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="achaemenids" data-countries="Иран" aria-label="Открыть родословное древо Ахеменидов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Ахемениды</span>
+            <span class="dynasty-card__meta">559–330 до н. э. · Персия</span>
+            <span class="dynasty-card__description">Тринадцать царей — от Кира Великого до Дария III.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="sassanids" data-countries="Иран" aria-label="Открыть родословное древо Сасанидов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Сас</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Сасаниды</span>
-          <span class="dynasty-card__meta">224–651 · Персия</span>
-          <span class="dynasty-card__description">Двадцать шесть шахов — от Ардашира I до Йездигерда III.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="sassanids" data-countries="Иран" aria-label="Открыть родословное древо Сасанидов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Сасаниды</span>
+            <span class="dynasty-card__meta">224–651 · Персия</span>
+            <span class="dynasty-card__description">Двадцать шесть шахов — от Ардашира I до Йездигерда III.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="arsacids" data-countries="Иран" aria-label="Открыть родословное древо Арсакидов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Арс</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Арсакиды</span>
-          <span class="dynasty-card__meta">ок. 247 до н. э.–227 · Парфия</span>
-          <span class="dynasty-card__description">Тридцать два царя и соперника — от Аршака I до Артабана IV.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="arsacids" data-countries="Иран" aria-label="Открыть родословное древо Арсакидов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Арсакиды</span>
+            <span class="dynasty-card__meta">ок. 247 до н. э.–227 · Парфия</span>
+            <span class="dynasty-card__description">Тридцать два царя и соперника — от Аршака I до Артабана IV.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="safavids" data-countries="Иран" aria-label="Открыть родословное древо Сефевидов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Сеф</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Сефевиды</span>
-          <span class="dynasty-card__meta">1501–1773 · Иран</span>
-          <span class="dynasty-card__description">Тринадцать шахов — от Исмаила I до Исмаила III.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="safavids" data-countries="Иран" aria-label="Открыть родословное древо Сефевидов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Сефевиды</span>
+            <span class="dynasty-card__meta">1501–1773 · Иран</span>
+            <span class="dynasty-card__description">Тринадцать шахов — от Исмаила I до Исмаила III.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="qajars" data-countries="Иран" aria-label="Открыть родословное древо Каджаров">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ка</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Каджары</span>
-          <span class="dynasty-card__meta">1789–1925 · Иран</span>
-          <span class="dynasty-card__description">Семь шахов — от Ага Мохаммад-хана до Ахмад-шаха.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="qajars" data-countries="Иран" aria-label="Открыть родословное древо Каджаров">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Каджары</span>
+            <span class="dynasty-card__meta">1789–1925 · Иран</span>
+            <span class="dynasty-card__description">Семь шахов — от Ага Мохаммад-хана до Ахмад-шаха.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="afsharids" data-countries="Иран" aria-label="Открыть родословное древо Афшаридов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Аф</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Афшариды</span>
-          <span class="dynasty-card__meta">1736–1796 · Иран</span>
-          <span class="dynasty-card__description">Четыре шаха — от Надир-шаха до Шахроха.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="afsharids" data-countries="Иран" aria-label="Открыть родословное древо Афшаридов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Афшариды</span>
+            <span class="dynasty-card__meta">1736–1796 · Иран</span>
+            <span class="dynasty-card__description">Четыре шаха — от Надир-шаха до Шахроха.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="zands" data-countries="Иран" aria-label="Открыть родословное древо Зандов">
-          <span class="dynasty-card__watermark" aria-hidden="true">З</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Занды</span>
-          <span class="dynasty-card__meta">1751–1794 · Иран</span>
-          <span class="dynasty-card__description">Девять правителей — от Карим-хана до Лотф Али-хана.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="zands" data-countries="Иран" aria-label="Открыть родословное древо Зандов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Занды</span>
+            <span class="dynasty-card__meta">1751–1794 · Иран</span>
+            <span class="dynasty-card__description">Девять правителей — от Карим-хана до Лотф Али-хана.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="tang" data-countries="Китай" aria-label="Открыть родословное древо династии Тан">
-          <span class="dynasty-card__watermark" aria-hidden="true">Т</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Тан</span>
-          <span class="dynasty-card__meta">618–907 · Китай</span>
-          <span class="dynasty-card__description">Двадцать два императора — от Гаоцзу до Ай-ди, включая У Цзэтянь.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="tang" data-countries="Китай" aria-label="Открыть родословное древо династии Тан">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Тан</span>
+            <span class="dynasty-card__meta">618–907 · Китай</span>
+            <span class="dynasty-card__description">Двадцать два императора — от Гаоцзу до Ай-ди, включая У Цзэтянь.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="ming" data-countries="Китай" aria-label="Открыть родословное древо династии Мин">
-          <span class="dynasty-card__watermark" aria-hidden="true">М</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Мин</span>
-          <span class="dynasty-card__meta">1368–1644 · Китай</span>
-          <span class="dynasty-card__description">Шестнадцать императоров — от Хунъу до Чунчжэнь.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="ming" data-countries="Китай" aria-label="Открыть родословное древо династии Мин">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Мин</span>
+            <span class="dynasty-card__meta">1368–1644 · Китай</span>
+            <span class="dynasty-card__description">Шестнадцать императоров — от Хунъу до Чунчжэнь.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="qing" data-countries="Китай" aria-label="Открыть родословное древо династии Цин">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ц</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Цин</span>
-          <span class="dynasty-card__meta">1644–1912 · Китай</span>
-          <span class="dynasty-card__description">Десять императоров — от Шуньчжи до Сюаньтуна.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="qing" data-countries="Китай" aria-label="Открыть родословное древо династии Цин">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Цин</span>
+            <span class="dynasty-card__meta">1644–1912 · Китай</span>
+            <span class="dynasty-card__description">Десять императоров — от Шуньчжи до Сюаньтуна.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="han" data-countries="Китай" aria-label="Открыть родословное древо династии Хань">
-          <span class="dynasty-card__watermark" aria-hidden="true">Х</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Хань</span>
-          <span class="dynasty-card__meta">202 до н. э.–220 · Китай</span>
-          <span class="dynasty-card__description">Двадцать семь правителей Западной и Восточной Хань.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="han" data-countries="Китай" aria-label="Открыть родословное древо династии Хань">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Хань</span>
+            <span class="dynasty-card__meta">202 до н. э.–220 · Китай</span>
+            <span class="dynasty-card__description">Двадцать семь правителей Западной и Восточной Хань.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="song" data-countries="Китай" aria-label="Открыть родословное древо династии Сун">
-          <span class="dynasty-card__watermark" aria-hidden="true">С</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Сун</span>
-          <span class="dynasty-card__meta">960–1279 · Китай</span>
-          <span class="dynasty-card__description">Восемнадцать императоров Северной и Южной Сун.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="song" data-countries="Китай" aria-label="Открыть родословное древо династии Сун">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Сун</span>
+            <span class="dynasty-card__meta">960–1279 · Китай</span>
+            <span class="dynasty-card__description">Восемнадцать императоров Северной и Южной Сун.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="yuan" data-countries="Китай · Монголия" aria-label="Открыть родословное древо династии Юань">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ю</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Юань</span>
-          <span class="dynasty-card__meta">1271–1370 · Китай и Монголия</span>
-          <span class="dynasty-card__description">Десять императоров — от Хубилая до Тогон-Тэмура.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="yuan" data-countries="Китай · Монголия" aria-label="Открыть родословное древо династии Юань">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Юань</span>
+            <span class="dynasty-card__meta">1271–1370 · Китай и Монголия</span>
+            <span class="dynasty-card__description">Десять императоров — от Хубилая до Тогон-Тэмура.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="yamato" data-countries="Япония" aria-label="Открыть родословное древо дома Ямато">
-          <span class="dynasty-card__watermark" aria-hidden="true">Я</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Ямато</span>
-          <span class="dynasty-card__meta">1867 — настоящее время · Япония</span>
-          <span class="dynasty-card__description">Пять императоров современной эпохи — от Мэйдзи до Рэйва.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="yamato" data-countries="Япония" aria-label="Открыть родословное древо дома Ямато">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Ямато</span>
+            <span class="dynasty-card__meta">1867 — настоящее время · Япония</span>
+            <span class="dynasty-card__description">Пять императоров современной эпохи — от Мэйдзи до Рэйва.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="joseon" data-countries="Южная Корея" aria-label="Открыть родословное древо Чосон">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ч</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Чосон</span>
-          <span class="dynasty-card__meta">1392–1910 · Корея</span>
-          <span class="dynasty-card__description">Двадцать семь правителей — от Тэджо до Сунджона.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="joseon" data-countries="Южная Корея" aria-label="Открыть родословное древо Чосон">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Чосон</span>
+            <span class="dynasty-card__meta">1392–1910 · Корея</span>
+            <span class="dynasty-card__description">Двадцать семь правителей — от Тэджо до Сунджона.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="umayyads" data-countries="Сирия · Испания" aria-label="Открыть родословное древо Омейядов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ом</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Омейяды</span>
-          <span class="dynasty-card__meta">661–1031 · Дамаск и Кордова</span>
-          <span class="dynasty-card__description">Тридцать правителей — от Муавии I до Хишама III.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="umayyads" data-countries="Сирия · Испания" aria-label="Открыть родословное древо Омейядов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Омейяды</span>
+            <span class="dynasty-card__meta">661–1031 · Дамаск и Кордова</span>
+            <span class="dynasty-card__description">Тридцать правителей — от Муавии I до Хишама III.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="abbasids" data-countries="Ирак" aria-label="Открыть родословное древо Аббасидов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Аб</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Аббасиды</span>
-          <span class="dynasty-card__meta">750–1258 · Багдад</span>
-          <span class="dynasty-card__description">Тридцать семь халифов — от ас-Саффаха до аль-Мустасима.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="abbasids" data-countries="Ирак" aria-label="Открыть родословное древо Аббасидов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Аббасиды</span>
+            <span class="dynasty-card__meta">750–1258 · Багдад</span>
+            <span class="dynasty-card__description">Тридцать семь халифов — от ас-Саффаха до аль-Мустасима.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="fatimids" data-countries="Египет" aria-label="Открыть родословное древо Фатимидов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ф</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Фатимиды</span>
-          <span class="dynasty-card__meta">909–1171 · Египет и Северная Африка</span>
-          <span class="dynasty-card__description">Четырнадцать халифов — от аль-Махди до аль-Адида.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="fatimids" data-countries="Египет" aria-label="Открыть родословное древо Фатимидов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Фатимиды</span>
+            <span class="dynasty-card__meta">909–1171 · Египет и Северная Африка</span>
+            <span class="dynasty-card__description">Четырнадцать халифов — от аль-Махди до аль-Адида.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="ottomans" data-countries="Турция" aria-label="Открыть родословное древо Османов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ос</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Османы</span>
-          <span class="dynasty-card__meta">1299–1924 · Османская империя</span>
-          <span class="dynasty-card__description">Тридцать шесть султанов и последний халиф.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="ottomans" data-countries="Турция" aria-label="Открыть родословное древо Османов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Османы</span>
+            <span class="dynasty-card__meta">1299–1924 · Османская империя</span>
+            <span class="dynasty-card__description">Тридцать шесть султанов и последний халиф.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="mughals" data-countries="Индия" aria-label="Открыть родословное древо Великих Моголов">
-          <span class="dynasty-card__watermark" aria-hidden="true">ВМ</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Великие Моголы</span>
-          <span class="dynasty-card__meta">1526–1857 · Индия</span>
-          <span class="dynasty-card__description">Девятнадцать падишахов — от Бабура до Бахадур-шаха II.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="mughals" data-countries="Индия" aria-label="Открыть родословное древо Великих Моголов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Великие Моголы</span>
+            <span class="dynasty-card__meta">1526–1857 · Индия</span>
+            <span class="dynasty-card__description">Девятнадцать падишахов — от Бабура до Бахадур-шаха II.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="timurids" data-countries="Узбекистан · Афганистан" aria-label="Открыть родословное древо Тимуридов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Ти</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Тимуриды</span>
-          <span class="dynasty-card__meta">1370–1507 · Средняя Азия и Иран</span>
-          <span class="dynasty-card__description">Восемь правителей — от Тимура до Бади аз-Замана.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="timurids" data-countries="Узбекистан · Афганистан" aria-label="Открыть родословное древо Тимуридов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Тимуриды</span>
+            <span class="dynasty-card__meta">1370–1507 · Средняя Азия и Иран</span>
+            <span class="dynasty-card__description">Восемь правителей — от Тимура до Бади аз-Замана.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="jimenez" data-countries="Испания" aria-label="Открыть родословное древо династии Хименес">
-          <span class="dynasty-card__watermark" aria-hidden="true">Хи</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Хименес</span>
-          <span class="dynasty-card__meta">820–1173 · Наварра и Арагон</span>
-          <span class="dynasty-card__description">Семнадцать правителей наваррской и арагонской линий — от Гарсии I до Петронильи.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="jimenez" data-countries="Испания" aria-label="Открыть родословное древо династии Хименес">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Хименес</span>
+            <span class="dynasty-card__meta">820–1173 · Наварра и Арагон</span>
+            <span class="dynasty-card__description">Семнадцать правителей наваррской и арагонской линий — от Гарсии I до Петронильи.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="merovingians" data-countries="Франция" aria-label="Открыть родословное древо Меровингов">
-          <span class="dynasty-card__watermark" aria-hidden="true">М</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Меровинги</span>
-          <span class="dynasty-card__meta">457–751 · Франкское государство</span>
-          <span class="dynasty-card__description">Тридцать правителей — от Хильдериха I и Хлодовеха I до последнего короля Хилдериха III.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="merovingians" data-countries="Франция" aria-label="Открыть родословное древо Меровингов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Меровинги</span>
+            <span class="dynasty-card__meta">457–751 · Франкское государство</span>
+            <span class="dynasty-card__description">Тридцать правителей — от Хильдериха I и Хлодовеха I до последнего короля Хилдериха III.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="norman" data-countries="Великобритания · Франция" aria-label="Открыть родословное древо Нормандской династии">
-          <span class="dynasty-card__watermark" aria-hidden="true">Но</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Нормандская</span>
-          <span class="dynasty-card__meta">1066–1154 · Англия и Нормандия</span>
-          <span class="dynasty-card__description">Десять фигур — от Вильгельма Завоевателя до Вильгельма Булонского, через Английскую анархию.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="norman" data-countries="Великобритания · Франция" aria-label="Открыть родословное древо Нормандской династии">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Нормандская</span>
+            <span class="dynasty-card__meta">1066–1154 · Англия и Нормандия</span>
+            <span class="dynasty-card__description">Десять фигур — от Вильгельма Завоевателя до Вильгельма Булонского, через Английскую анархию.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="ottonians" data-countries="Германия" aria-label="Открыть родословное древо Оттоновской династии">
-          <span class="dynasty-card__watermark" aria-hidden="true">От</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Оттоновская</span>
-          <span class="dynasty-card__meta">919–1024 · Германия и Священная Римская империя</span>
-          <span class="dynasty-card__description">Семь правителей — от Генриха I Птицелова до Генриха II Святого, создателей империи.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="ottonians" data-countries="Германия" aria-label="Открыть родословное древо Оттоновской династии">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Оттоновская</span>
+            <span class="dynasty-card__meta">919–1024 · Германия и Священная Римская империя</span>
+            <span class="dynasty-card__description">Семь правителей — от Генриха I Птицелова до Генриха II Святого, создателей империи.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="hauteville" data-countries="Италия" aria-label="Открыть родословное древо дома Отвилей (Готвилей)">
-          <span class="dynasty-card__watermark" aria-hidden="true">О</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Отвили (Готвили)</span>
-          <span class="dynasty-card__meta">1071–1194 · Южная Италия и Сицилия</span>
-          <span class="dynasty-card__description">Двенадцать представителей норманнского рода — от Роберта Гвискара и Рожера I до Вильгельма III, создателей Королевства Сицилия.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="hauteville" data-countries="Италия" aria-label="Открыть родословное древо дома Отвилей (Готвилей)">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Отвили (Готвили)</span>
+            <span class="dynasty-card__meta">1071–1194 · Южная Италия и Сицилия</span>
+            <span class="dynasty-card__description">Двенадцать представителей норманнского рода — от Роберта Гвискара и Рожера I до Вильгельма III, создателей Королевства Сицилия.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
 
-        <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="habsburgs" data-countries="Австрия · Испания · Германия · Чехия · Венгрия" aria-label="Открыть родословное древо Габсбургов">
-          <span class="dynasty-card__watermark" aria-hidden="true">Г</span>
-          <span class="dynasty-card__status">Древо доступно</span>
-          <span class="dynasty-card__title">Габсбурги</span>
-          <span class="dynasty-card__meta">1273–1918 · Австрия · Испания · Священная Римская империя</span>
-          <span class="dynasty-card__description">Австрийская и испанская ветви дома — от Рудольфа I до Карла I, последнего императора Австро-Венгрии.</span>
-          <span class="dynasty-card__action">Открыть древо <span aria-hidden="true">→</span></span>
-        </button>
-      </div>
-    </section>
+          <button class="dynasty-card dynasty-card--active" type="button" data-dynasty="habsburgs" data-countries="Австрия · Испания · Германия · Чехия · Венгрия" aria-label="Открыть родословное древо Габсбургов">
+            <span class="dynasty-card__top">
+              <span class="dynasty-card__period"></span>
+              <span class="dynasty-card__badge"></span>
+            </span>
+            <span class="dynasty-card__title">Габсбурги</span>
+            <span class="dynasty-card__meta">1273–1918 · Австрия · Испания · Священная Римская империя</span>
+            <span class="dynasty-card__description">Австрийская и испанская ветви дома — от Рудольфа I до Карла I, последнего императора Австро-Венгрии.</span>
+            <span class="dynasty-card__footer">
+              <span class="dynasty-card__counts"></span>
+              <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
+          </div>
+        </section>
 
-    <section id="treeScreen" aria-labelledby="treeTitle" hidden>
-      <button class="back-button" id="backButton" type="button">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Назад к династиям
-      </button>
+        <section id="sec-apparatus" class="editorial-section" data-toc-label="Источники и глоссарий">
+          <div class="section-header">
+            <div>
+              <h2>Справочный аппарат, глоссарий и атрибуция</h2>
+              <p class="section-lead">Библиографические примечания, терминологический словарь и правила воспроизведения исторических портретов, монет и сфрагистики.</p>
+            </div>
+          </div>
 
-      <div class="tree-heading">
-        <div>
-          <p class="kicker">Родословное древо</p>
-          <h1 id="treeTitle">Дом Романовых</h1>
+          <div class="apparatus-grid">
+            <div>
+              <h3 style="font-size:24px;margin-bottom:14px;">Примечания к исследованию</h3>
+              <ol class="footnotes-list" id="footnotesList"></ol>
+            </div>
+            <div>
+              <h3 style="font-size:24px;margin-bottom:14px;">Краткий глоссарий терминов</h3>
+              <dl class="glossary-grid" id="glossaryGrid"></dl>
+            </div>
+            <p class="editorial-note">Полный поимённый реестр изображений с указанием типа памятника, автора и лицензии Wikimedia Commons опубликован в файле <a href="./CREDITS.md">CREDITS.md</a>. Биографические тексты и атрибуция прозвищ хранятся в открытых модулях <code>./src/</code>.</p>
+          </div>
+        </section>
+      </section>
+
+      <section id="treeScreen" aria-labelledby="treeTitle" hidden>
+        <div class="tree-nav-row">
+          <button class="back-button" id="backButton" type="button">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+            <span id="backButtonText">Назад к династиям</span>
+          </button>
+          <div class="tree-nav-actions">
+            <button class="header-btn" id="treeCompareBtn" type="button">
+              <i data-lucide="columns-2" aria-hidden="true"></i>
+              <span>Сравнить с другой</span>
+            </button>
+            <button class="header-btn" id="treePrintBtn" type="button">
+              <i data-lucide="printer" aria-hidden="true"></i>
+              <span>Печать / PDF</span>
+            </button>
+          </div>
         </div>
-        <div class="tree-heading__meta" id="treeMeta"><span>1613–1917</span><span>Россия</span><span>15 фигур</span></div>
-      </div>
 
-      <div class="tree-intro">
-        <p id="treeIntroText">От основателя династии к последнему императору. Нажмите на любого человека, чтобы открыть биографию.</p>
-        <p class="tree-intro__hint"><span class="hint-line" aria-hidden="true"></span> Линии показывают родство между поколениями</p>
-      </div>
+        <section id="tree-sec-overview" class="tree-heading" data-tree-toc="Паспорт династии">
+          <div>
+            <h1 id="treeTitle">Дом Романовых</h1>
+            <div class="tree-heading__meta" id="treeMeta"><span>1613–1917</span><span>Россия</span><span>15 фигур</span></div>
+          </div>
+          <dl class="tree-dossier" id="treeDossier" hidden></dl>
+        </section>
 
-      <div class="tree-legend" aria-label="Обозначения карточек в древе">
-        <span><i class="legend-swatch legend-swatch--nicknamed" aria-hidden="true"></i>С прозвищем — золотая рамка</span>
-        <span><i class="legend-swatch" aria-hidden="true"></i>Без прозвища — пунктирная рамка</span>
-      </div>
-
-      <div class="tree-scroll" id="treeScroll" tabindex="0" aria-label="Древо Романовых. На небольшом экране прокручивайте древо по горизонтали.">
-        <div class="tree-canvas" id="treeCanvas">
-          <svg class="tree-connections" id="treeConnections" aria-hidden="true"></svg>
-          <div id="treeGenerations"></div>
+        <div class="tree-intro">
+          <p id="treeIntroText">От основателя династии к последнему императору. Нажмите на любого человека, чтобы открыть биографию.</p>
+          <p class="tree-intro__hint"><span class="hint-line" aria-hidden="true"></span> Линии показывают родство между поколениями</p>
         </div>
-      </div>
-      <p class="editorial-note">Для правителей до эпохи фотографии использованы портреты, миниатюры, фрески, монеты и печати. Тип изображения, автор и лицензия указаны в карточке. У каждого прозвища объясняются происхождение и датировка; если первое упоминание неизвестно, это отмечено прямо. Научная публикация исторического текста не выдаётся за скан первоисточника.</p>
-    </section>
-  </main>
+
+        <section id="tree-sec-diagram" data-tree-toc="Родословная и таблица">
+          <div class="tree-toolbar" id="treeToolbar">
+            <div class="segmented" role="group" aria-label="Вид представления династии">
+              <button type="button" id="viewModeTreeBtn" aria-pressed="true"><i data-lucide="git-fork" aria-hidden="true"></i><span>Родословное древо</span></button>
+              <button type="button" id="viewModeTableBtn" aria-pressed="false"><i data-lucide="table" aria-hidden="true"></i><span>Хронологическая таблица</span></button>
+            </div>
+
+            <div class="tree-zoom" id="treeZoomControls" aria-label="Масштаб схемы древа">
+              <button type="button" id="zoomOutBtn" aria-label="Уменьшить масштаб">−</button>
+              <span class="tree-zoom__level" id="zoomLevelText">100%</span>
+              <button type="button" id="zoomInBtn" aria-label="Увеличить масштаб">+</button>
+              <button type="button" id="zoomFitBtn" aria-label="Вписать древо по ширине">Вписать</button>
+              <button type="button" id="zoomResetBtn" aria-label="Сбросить масштаб до 100%">1:1</button>
+            </div>
+
+            <button type="button" class="header-btn" id="clearLineageBtn" hidden>
+              <i data-lucide="x" aria-hidden="true"></i>
+              <span>Снять подсветку ветви</span>
+            </button>
+          </div>
+
+          <div class="generation-jump" id="generationJump" hidden></div>
+
+          <div class="tree-legend" aria-label="Обозначения карточек в древе">
+            <span><i class="legend-swatch legend-swatch--nicknamed" aria-hidden="true"></i>С прозвищем — охристая рамка</span>
+            <span><i class="legend-swatch" aria-hidden="true"></i>Без прозвища — пунктирная рамка</span>
+            <span>Наведение подсвечивает прямую линию предков и потомков</span>
+          </div>
+
+          <div class="tree-scroll" id="treeScroll" tabindex="0" aria-label="Древо Романовых. На небольшом экране прокручивайте древо по горизонтали.">
+            <div class="tree-zoom-stage" id="treeZoomStage">
+              <div class="tree-canvas" id="treeCanvas">
+                <svg class="tree-connections" id="treeConnections" aria-hidden="true"></svg>
+                <div id="treeGenerations"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ruler-table-wrap" id="treeTableWrap" hidden>
+            <table class="ruler-table">
+              <thead>
+                <tr>
+                  <th scope="col">Пок.</th>
+                  <th scope="col">Имя и титул</th>
+                  <th scope="col">Прозвище</th>
+                  <th scope="col">Годы жизни и правление</th>
+                  <th scope="col">Изображение и атрибуция</th>
+                </tr>
+              </thead>
+              <tbody id="treeTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <p id="tree-sec-note" class="editorial-note" data-tree-toc="Атрибуция и источники">Для правителей до эпохи фотографии использованы портреты, миниатюры, фрески, монеты и печати. Тип изображения, автор и лицензия указаны в карточке. У каждого прозвища объясняются происхождение и датировка; если первое упоминание неизвестно, это отмечено прямо. Научная публикация исторического текста не выдаётся за скан первоисточника.</p>
+      </section>
+    </main>
+  </div>
 
   <footer class="site-footer">
-    <p>История в лицах, от первого поколения к следующему.</p>
+    <div class="site-footer__inner">
+      <p>Мировые династии правления: исследовательский справочник и генеалогический атлас.</p>
+      <p><a href="./CREDITS.md">Источники и лицензии изображений (Wikimedia Commons)</a></p>
+    </div>
   </footer>
+
+  <div class="scholarly-popover" id="scholarlyPopover" role="dialog" aria-modal="false" aria-labelledby="popoverTitle" hidden>
+    <div class="scholarly-popover__head">
+      <div>
+        <div class="scholarly-popover__type" id="popoverType"></div>
+        <div class="scholarly-popover__title" id="popoverTitle"></div>
+      </div>
+      <button class="scholarly-popover__close" id="popoverClose" type="button" aria-label="Закрыть подсказку">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p class="scholarly-popover__body" id="popoverBody"></p>
+    <a class="scholarly-popover__link" id="popoverLink" target="_blank" rel="noopener noreferrer" hidden></a>
+  </div>
 
   <div class="modal" id="personModal" hidden>
     <section class="modal-dialog" id="modalDialog" role="dialog" aria-modal="true" aria-labelledby="modalName" tabindex="-1">
       <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть карточку">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <i data-lucide="x" aria-hidden="true"></i>
       </button>
-      <div class="modal-portrait" id="modalPortrait"></div>
-      <div class="modal-content">
-        <p class="modal-content__eyebrow" id="modalReign"></p>
-        <h2 id="modalName"></h2>
-        <p class="modal-content__life" id="modalLife"></p>
-        <p class="modal-content__title" id="modalTitle"></p>
-        <p class="modal-content__bio" id="modalBio"></p>
-        <div class="modal-nickname">
-          <span id="modalNicknameLabel">Устоявшееся прозвище</span>
-          <strong id="modalNickname"></strong>
-          <span class="modal-nickname__label">Происхождение и датировка</span>
-          <p class="modal-nickname__note" id="modalNicknameNote"></p>
-          <div class="modal-source" id="modalPrimaryBlock" hidden>
-            <span class="modal-source__label">Исторический текст / ранняя фиксация</span>
-            <a class="source-link" id="modalPrimarySource" target="_blank" rel="noopener noreferrer" hidden></a>
-            <p class="modal-source__note" id="modalPrimarySourceNote"></p>
+      <div class="modal-layout">
+        <figure class="modal-figure">
+          <div class="modal-portrait" id="modalPortrait"></div>
+          <figcaption class="modal-figcaption">
+            <span class="modal-figcaption__label">Атрибуция изображения</span>
+            <p id="modalPhotoMeta"></p>
+            <a class="source-link" id="modalPhotoSource" target="_blank" rel="noopener noreferrer" aria-label="Источник изображения и сведения о лицензии на Wikimedia Commons. Откроется в новой вкладке" hidden>Wikimedia Commons</a>
+          </figcaption>
+        </figure>
+        <div class="modal-content">
+          <p class="modal-content__reign" id="modalReign"></p>
+          <h2 id="modalName"></h2>
+          <p class="modal-content__life" id="modalLife"></p>
+          <p class="modal-content__title" id="modalTitle"></p>
+          <p class="modal-content__bio" id="modalBio"></p>
+          <div class="modal-kinship" id="modalKinship" hidden></div>
+          <div class="modal-nickname">
+            <span id="modalNicknameLabel">Устоявшееся прозвище</span>
+            <strong id="modalNickname"></strong>
+            <span class="modal-nickname__label">Происхождение и датировка</span>
+            <p class="modal-nickname__note" id="modalNicknameNote"></p>
+            <div class="modal-source" id="modalPrimaryBlock" hidden>
+              <span class="modal-source__label">Исторический текст / ранняя фиксация</span>
+              <a class="source-link" id="modalPrimarySource" target="_blank" rel="noopener noreferrer" hidden></a>
+              <p class="modal-source__note" id="modalPrimarySourceNote"></p>
+            </div>
+            <div class="modal-source" id="modalResearchBlock" hidden>
+              <span class="modal-source__label">Современное исследование или справочник</span>
+              <a class="source-link" id="modalNicknameSource" target="_blank" rel="noopener noreferrer" hidden></a>
+            </div>
           </div>
-          <div class="modal-source" id="modalResearchBlock" hidden>
-            <span class="modal-source__label">Современное исследование или справочник</span>
-            <a class="source-link" id="modalNicknameSource" target="_blank" rel="noopener noreferrer" hidden></a>
-          </div>
-        </div>
-        <div class="photo-credit">
-          <span>Об изображении</span>
-          <p id="modalPhotoMeta"></p>
-          <a class="source-link" id="modalPhotoSource" target="_blank" rel="noopener noreferrer" aria-label="Источник изображения и сведения о лицензии на Wikimedia Commons. Откроется в новой вкладке" hidden>Источник изображения и лицензия ↗</a>
         </div>
       </div>
     </section>
