@@ -1723,18 +1723,34 @@
       return { card, id, title, countryNames, searchFields, meta, dynasty };
     });
 
-    let catalogView = 'cards';
+    let catalogView = 'countries';
     let allCountriesExpanded = false;
 
-    function rebuildAlphabet(letters) {
+    function rebuildAlphabet(letters, mode = 'cards') {
       alphabet.replaceChildren();
       [...letters].sort(collatorRu.compare).forEach((letter) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.dataset.letter = letter;
         button.textContent = letter;
-        button.setAttribute('aria-label', `Перейти к династиям на «${letter}»`);
+        button.setAttribute('aria-label', mode === 'countries'
+          ? `Перейти к странам на «${letter}»`
+          : `Перейти к династиям на «${letter}»`);
         button.addEventListener('click', () => {
+          if (mode === 'countries') {
+            const sec = [...catalog.querySelectorAll('.country-section')]
+              .find((el) => normalizeCatalogText(el.dataset.country).charAt(0).toUpperCase() === letter);
+            if (!sec) return;
+            const toggle = sec.querySelector('.country-section__toggle');
+            const content = sec.querySelector('.country-section__content');
+            if (toggle && content && toggle.getAttribute('aria-expanded') !== 'true') {
+              toggle.setAttribute('aria-expanded', 'true');
+              content.hidden = false;
+            }
+            sec.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+            toggle?.focus({ preventScroll: true });
+            return;
+          }
           const first = [...catalog.querySelectorAll('.dynasty-card')]
             .find((card) => normalizeCatalogText(card.querySelector('.dynasty-card__title')?.textContent).charAt(0).toUpperCase() === letter);
           first?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
@@ -1774,12 +1790,14 @@
       });
 
       const visibleLetters = new Set();
+      const visibleCountryLetters = new Set();
       filtered.forEach((rec) => {
         visibleLetters.add(normalizeCatalogText(rec.title).charAt(0).toUpperCase());
       });
 
       catalog.replaceChildren();
       catalog.classList.toggle('dynasty-grid--cards', catalogView !== 'countries');
+      catalog.classList.toggle('dynasty-grid--countries', catalogView === 'countries');
       if (toggleAllCountriesBtn) toggleAllCountriesBtn.hidden = catalogView !== 'countries' || filtered.length === 0;
       if (catalogEmpty) catalogEmpty.hidden = filtered.length > 0;
 
@@ -1798,6 +1816,7 @@
         });
 
         [...byCountry.keys()].sort(collatorRu.compare).forEach((country, index) => {
+          visibleCountryLetters.add(normalizeCatalogText(country).charAt(0).toUpperCase());
           const slug = `country-${index}`;
           const list = byCountry.get(country).sort((a, b) => collatorRu.compare(a.title, b.title));
           const section = document.createElement('section');
@@ -1873,9 +1892,14 @@
           : `Династий в каталоге: ${cardRecords.length}`;
       }
 
-      const showAlphabet = catalogView === 'cards' && filtered.length > 0;
+      const showAlphabet = (catalogView === 'cards' || catalogView === 'countries') && filtered.length > 0;
       alphabet.hidden = !showAlphabet;
-      if (showAlphabet) rebuildAlphabet(visibleLetters);
+      if (showAlphabet) {
+        rebuildAlphabet(
+          catalogView === 'countries' ? visibleCountryLetters : visibleLetters,
+          catalogView === 'countries' ? 'countries' : 'cards'
+        );
+      }
       refreshIcons();
     }
 

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="./src/styles.css?v=79">
+  <link rel="stylesheet" href="./src/styles.css?v=81">
   <script>
     try {
       if (localStorage.getItem('dynasties-theme') === 'dark') {
@@ -138,7 +138,7 @@
   <script src="./src/habsburg-nicknames.js?v=68" defer></script>
   <script src="./src/remaining-nicknames.js?v=63" defer></script>
   <script src="./src/editorial-meta.js?v=79" defer></script>
-  <script src="./src/app.js?v=80" defer></script>
+  <script src="./src/app.js?v=81" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Перейти к содержанию</a>
@@ -358,12 +358,12 @@
 
             <div class="catalog-toolbar">
               <p id="catalogSearchStatus" class="catalog-search__status" aria-live="polite"></p>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                <button type="button" class="header-btn" id="toggleAllCountriesBtn" hidden>Раскрыть все страны</button>
+              <div class="catalog-toolbar__actions">
+                <button type="button" class="header-btn" id="toggleAllCountriesBtn">Раскрыть все страны</button>
                 <div class="segmented" role="group" aria-label="Способ отображения каталога">
-                  <button type="button" data-catalog-view="cards" aria-pressed="true"><i data-lucide="layout-grid" aria-hidden="true"></i><span>Карточки</span></button>
+                  <button type="button" data-catalog-view="countries" aria-pressed="true"><i data-lucide="globe" aria-hidden="true"></i><span>По странам</span></button>
+                  <button type="button" data-catalog-view="cards" aria-pressed="false"><i data-lucide="layout-grid" aria-hidden="true"></i><span>Карточки</span></button>
                   <button type="button" data-catalog-view="chronological" aria-pressed="false"><i data-lucide="clock" aria-hidden="true"></i><span>Хронология</span></button>
-                  <button type="button" data-catalog-view="countries" aria-pressed="false"><i data-lucide="globe" aria-hidden="true"></i><span>По странам</span></button>
                 </div>
               </div>
             </div>
