@@ -646,6 +646,7 @@
         scrollWheelZoom: false,
         keyboard: true
       });
+      leafletMap.attributionControl?.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
       updateMapTiles(document.documentElement.dataset.theme === 'dark');
       markersLayer = window.L.layerGroup().addTo(leafletMap);
     } else {

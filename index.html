@@ -138,7 +138,7 @@
   <script src="./src/habsburg-nicknames.js?v=68" defer></script>
   <script src="./src/remaining-nicknames.js?v=63" defer></script>
   <script src="./src/editorial-meta.js?v=79" defer></script>
-  <script src="./src/app.js?v=79" defer></script>
+  <script src="./src/app.js?v=80" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Перейти к содержанию</a>
@@ -294,46 +294,6 @@
               <summary>Указатель столиц для клавиатурной навигации (без перетаскивания карты)</summary>
               <div class="map-keyboard-list" id="mapKeyboardList"></div>
             </details>
-          </div>
-        </section>
-
-        <section id="sec-compare" class="editorial-section" data-toc-label="Сравнение династий">
-          <div class="section-header">
-            <div>
-              <h2>Сравнить две династии</h2>
-              <p class="section-lead">Сопоставьте бок о бок хронологию, структуру древа, пик могущества, ключевые реформы, причины упадка или трансформации и историческое наследие любых двух домов.</p>
-            </div>
-          </div>
-
-          <div class="compare-bar">
-            <div class="compare-select-field">
-              <label for="compareSelectA">Первая династия</label>
-              <select id="compareSelectA"></select>
-            </div>
-            <button class="compare-swap-btn" id="compareSwapBtn" type="button" aria-label="Поменять выбранные династии местами">
-              <i data-lucide="arrow-left-right" aria-hidden="true"></i>
-            </button>
-            <div class="compare-select-field">
-              <label for="compareSelectB">Вторая династия</label>
-              <select id="compareSelectB"></select>
-            </div>
-          </div>
-
-          <div class="compare-presets" id="comparePresets" aria-label="Быстрые пары для сравнения">
-            <span>Готовые сопоставления:</span>
-          </div>
-
-          <div class="compare-table-wrap">
-            <table class="compare-table" id="compareTable">
-              <thead>
-                <tr>
-                  <th scope="col">Критерий</th>
-                  <th scope="col" id="compareHeadA"></th>
-                  <th scope="col" id="compareHeadB"></th>
-                </tr>
-              </thead>
-              <tbody id="compareBody"></tbody>
-            </table>
           </div>
         </section>
 
@@ -1366,6 +1326,46 @@
               <span class="dynasty-card__action">Открыть древо <i data-lucide="arrow-right" aria-hidden="true"></i></span>
             </span>
           </button>
+          </div>
+        </section>
+
+        <section id="sec-compare" class="editorial-section" data-toc-label="Сравнение династий">
+          <div class="section-header">
+            <div>
+              <h2>Сравнить две династии</h2>
+              <p class="section-lead">Сопоставьте бок о бок хронологию, структуру древа, пик могущества, ключевые реформы, причины упадка или трансформации и историческое наследие любых двух домов.</p>
+            </div>
+          </div>
+
+          <div class="compare-bar">
+            <div class="compare-select-field">
+              <label for="compareSelectA">Первая династия</label>
+              <select id="compareSelectA"></select>
+            </div>
+            <button class="compare-swap-btn" id="compareSwapBtn" type="button" aria-label="Поменять выбранные династии местами">
+              <i data-lucide="arrow-left-right" aria-hidden="true"></i>
+            </button>
+            <div class="compare-select-field">
+              <label for="compareSelectB">Вторая династия</label>
+              <select id="compareSelectB"></select>
+            </div>
+          </div>
+
+          <div class="compare-presets" id="comparePresets" aria-label="Быстрые пары для сравнения">
+            <span>Готовые сопоставления:</span>
+          </div>
+
+          <div class="compare-table-wrap">
+            <table class="compare-table" id="compareTable">
+              <thead>
+                <tr>
+                  <th scope="col">Критерий</th>
+                  <th scope="col" id="compareHeadA"></th>
+                  <th scope="col" id="compareHeadB"></th>
+                </tr>
+              </thead>
+              <tbody id="compareBody"></tbody>
+            </table>
           </div>
         </section>
 
